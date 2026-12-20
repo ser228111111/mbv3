@@ -1,0 +1,8790 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>МОРСКОЙ БОЙ — Тактический флот</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+:root{
+--bg0:#04120b;
+--bg1:#071f14;
+--panel:#0a2418;
+--panel2:#0d2e1f;
+--edge:#1d5c3d;
+--ink:#d8ffe9;
+--dim:#6fae8f;
+--accent:#37ff9a;
+--accent2:#9dffd0;
+--danger:#ff5a4e;
+--warn:#ffc857;
+--good:#37ff9a;
+--water:#0a3527;
+--shadow:rgba(0,0,0,.55);
+--font:"Segoe UI",Roboto,Arial,sans-serif;
+--mono:"Consolas","Courier New",monospace;
+}
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+}
+html{
+height:100%;
+}
+body{
+min-height:100%;
+background:var(--bg0);
+color:var(--ink);
+font-family:var(--font);
+overflow-x:hidden;
+transition:background .6s ease,color .6s ease;
+}
+::-webkit-scrollbar{
+width:10px;
+height:10px;
+}
+::-webkit-scrollbar-track{
+background:var(--bg1);
+border-left:1px solid var(--edge);
+}
+::-webkit-scrollbar-thumb{
+background:linear-gradient(180deg,var(--edge),var(--accent));
+border-radius:6px;
+border:2px solid var(--bg1);
+}
+::-webkit-scrollbar-thumb:hover{
+background:var(--accent);
+}
+*{
+scrollbar-width:thin;
+scrollbar-color:var(--accent) var(--bg1);
+}
+#bgCanvas{
+position:fixed;
+inset:0;
+width:100vw;
+height:100vh;
+z-index:0;
+pointer-events:none;
+}
+#scanlines{
+position:fixed;
+inset:0;
+z-index:1;
+pointer-events:none;
+opacity:0;
+background:repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0px,rgba(0,0,0,.16) 1px,transparent 1px,transparent 3px);
+transition:opacity .6s ease;
+}
+body[data-scan="1"] #scanlines{
+opacity:.5;
+}
+#app{
+position:relative;
+z-index:2;
+max-width:1480px;
+margin:0 auto;
+padding:10px 14px 30px;
+}
+#topbar{
+display:flex;
+align-items:center;
+gap:12px;
+padding:10px 16px;
+background:linear-gradient(90deg,var(--panel),var(--panel2));
+border:1px solid var(--edge);
+clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px));
+margin-bottom:14px;
+flex-wrap:wrap;
+}
+.tb-brand{
+font-size:20px;
+font-weight:800;
+letter-spacing:3px;
+color:var(--accent);
+text-shadow:0 0 14px var(--accent);
+cursor:pointer;
+user-select:none;
+white-space:nowrap;
+}
+.tb-brand small{
+display:block;
+font-size:9px;
+letter-spacing:5px;
+color:var(--dim);
+font-weight:400;
+}
+.tb-spacer{
+flex:1;
+}
+.tb-chip{
+display:flex;
+align-items:center;
+gap:8px;
+padding:6px 12px;
+border:1px solid var(--edge);
+background:var(--bg1);
+font-size:12px;
+color:var(--dim);
+clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);
+}
+.tb-chip b{
+color:var(--ink);
+font-size:13px;
+}
+.tb-chip .rank-ico{
+color:var(--warn);
+font-size:15px;
+}
+.icon-btn{
+width:38px;
+height:38px;
+display:flex;
+align-items:center;
+justify-content:center;
+background:var(--bg1);
+border:1px solid var(--edge);
+color:var(--accent);
+font-size:17px;
+cursor:pointer;
+transition:all .18s ease;
+clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px);
+user-select:none;
+}
+.icon-btn:hover{
+background:var(--edge);
+color:var(--ink);
+box-shadow:0 0 12px var(--accent);
+transform:translateY(-1px);
+}
+.screen{
+display:none;
+animation:screenIn .45s ease;
+}
+.screen.active{
+display:block;
+}
+@keyframes screenIn{
+from{
+opacity:0;
+transform:translateY(16px);
+}
+to{
+opacity:1;
+transform:translateY(0);
+}
+}
+.panel{
+background:linear-gradient(160deg,var(--panel),var(--panel2));
+border:1px solid var(--edge);
+padding:16px;
+clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px));
+box-shadow:0 8px 30px var(--shadow);
+}
+.panel h2{
+font-size:15px;
+letter-spacing:2px;
+color:var(--accent);
+text-transform:uppercase;
+margin-bottom:12px;
+border-bottom:1px solid var(--edge);
+padding-bottom:8px;
+}
+.panel h3{
+font-size:12px;
+letter-spacing:1.5px;
+color:var(--dim);
+text-transform:uppercase;
+margin:12px 0 8px;
+}
+.btn{
+display:inline-flex;
+align-items:center;
+justify-content:center;
+gap:8px;
+padding:11px 22px;
+background:linear-gradient(180deg,var(--panel2),var(--panel));
+border:1px solid var(--accent);
+color:var(--accent);
+font-family:var(--font);
+font-size:13px;
+font-weight:700;
+letter-spacing:2px;
+text-transform:uppercase;
+cursor:pointer;
+transition:all .18s ease;
+clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);
+user-select:none;
+}
+.btn:hover{
+background:var(--accent);
+color:var(--bg0);
+box-shadow:0 0 18px var(--accent);
+transform:translateY(-2px);
+}
+.btn:active{
+transform:translateY(0);
+}
+.btn:disabled{
+opacity:.35;
+pointer-events:none;
+}
+.btn.primary{
+background:var(--accent);
+color:var(--bg0);
+}
+.btn.primary:hover{
+box-shadow:0 0 26px var(--accent);
+}
+.btn.danger{
+border-color:var(--danger);
+color:var(--danger);
+}
+.btn.danger:hover{
+background:var(--danger);
+color:#fff;
+box-shadow:0 0 18px var(--danger);
+}
+.btn.ghost{
+border-color:var(--edge);
+color:var(--dim);
+}
+.btn.ghost:hover{
+color:var(--ink);
+background:var(--edge);
+box-shadow:none;
+}
+.btn.small{
+padding:7px 12px;
+font-size:11px;
+letter-spacing:1px;
+}
+.menu-wrap{
+display:grid;
+grid-template-columns:340px 1fr;
+gap:18px;
+align-items:start;
+}
+.menu-hero{
+text-align:center;
+padding:28px 20px;
+}
+.menu-hero h1{
+font-size:34px;
+letter-spacing:6px;
+color:var(--accent);
+text-shadow:0 0 24px var(--accent);
+margin:14px 0 4px;
+}
+.menu-hero .sub{
+font-size:11px;
+letter-spacing:6px;
+color:var(--dim);
+margin-bottom:18px;
+}
+#menuRadar{
+width:190px;
+height:190px;
+margin:0 auto;
+display:block;
+}
+.menu-buttons{
+display:flex;
+flex-direction:column;
+gap:12px;
+margin-top:20px;
+}
+.menu-buttons .btn{
+width:100%;
+padding:15px;
+font-size:14px;
+}
+.profile-card{
+margin-top:18px;
+text-align:left;
+}
+.profile-line{
+display:flex;
+justify-content:space-between;
+font-size:13px;
+padding:5px 0;
+border-bottom:1px dashed var(--edge);
+color:var(--dim);
+}
+.profile-line b{
+color:var(--ink);
+}
+.rankbar{
+height:8px;
+background:var(--bg0);
+border:1px solid var(--edge);
+margin-top:10px;
+overflow:hidden;
+}
+.rankbar i{
+display:block;
+height:100%;
+background:linear-gradient(90deg,var(--accent),var(--warn));
+width:0%;
+transition:width .8s ease;
+box-shadow:0 0 10px var(--accent);
+}
+.menu-tip{
+margin-top:14px;
+font-size:11px;
+color:var(--dim);
+line-height:1.6;
+border-left:3px solid var(--accent);
+padding-left:10px;
+text-align:left;
+}
+.card-grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+gap:12px;
+}
+.pick-card{
+border:1px solid var(--edge);
+background:var(--bg1);
+padding:14px;
+cursor:pointer;
+transition:all .18s ease;
+position:relative;
+clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%);
+}
+.pick-card:hover{
+border-color:var(--accent);
+transform:translateY(-3px);
+box-shadow:0 6px 18px var(--shadow);
+}
+.pick-card.sel{
+border-color:var(--accent);
+background:var(--panel2);
+box-shadow:0 0 16px var(--accent),inset 0 0 24px rgba(0,0,0,.3);
+}
+.pick-card.sel::after{
+content:"✔";
+position:absolute;
+top:8px;
+right:12px;
+color:var(--accent);
+font-size:15px;
+}
+.pick-card .pc-ico{
+font-size:26px;
+margin-bottom:6px;
+}
+.pick-card .pc-name{
+font-size:14px;
+font-weight:800;
+letter-spacing:1px;
+color:var(--ink);
+margin-bottom:4px;
+}
+.pick-card .pc-desc{
+font-size:11px;
+color:var(--dim);
+line-height:1.55;
+}
+.pick-card .pc-tags{
+margin-top:8px;
+display:flex;
+gap:6px;
+flex-wrap:wrap;
+}
+.tag{
+font-size:9px;
+letter-spacing:1px;
+padding:3px 7px;
+border:1px solid var(--edge);
+color:var(--accent2);
+text-transform:uppercase;
+}
+.theme-row{
+display:flex;
+gap:10px;
+flex-wrap:wrap;
+}
+.theme-swatch{
+flex:1;
+min-width:120px;
+border:1px solid var(--edge);
+padding:10px;
+cursor:pointer;
+text-align:center;
+transition:all .18s ease;
+background:var(--bg1);
+}
+.theme-swatch:hover{
+transform:translateY(-2px);
+}
+.theme-swatch.sel{
+border-color:var(--accent);
+box-shadow:0 0 14px var(--accent);
+}
+.theme-swatch .sw-colors{
+display:flex;
+height:22px;
+margin-bottom:8px;
+border:1px solid rgba(0,0,0,.4);
+}
+.theme-swatch .sw-colors i{
+flex:1;
+}
+.theme-swatch .sw-name{
+font-size:11px;
+letter-spacing:1px;
+color:var(--ink);
+}
+.setup-actions{
+display:flex;
+gap:12px;
+margin-top:16px;
+justify-content:flex-end;
+flex-wrap:wrap;
+}
+.lobby-grid{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:16px;
+}
+.room-code{
+font-family:var(--mono);
+font-size:34px;
+letter-spacing:8px;
+color:var(--warn);
+text-align:center;
+padding:14px;
+background:var(--bg0);
+border:1px dashed var(--edge);
+margin:10px 0;
+text-shadow:0 0 16px var(--warn);
+user-select:all;
+}
+.link-box{
+display:flex;
+gap:8px;
+margin:10px 0;
+}
+.link-box input{
+flex:1;
+min-width:0;
+}
+input[type=text],input[type=number],select{
+background:var(--bg0);
+border:1px solid var(--edge);
+color:var(--ink);
+padding:11px 12px;
+font-family:var(--mono);
+font-size:14px;
+outline:none;
+transition:border .18s ease,box-shadow .18s ease;
+width:100%;
+}
+input[type=text]:focus,select:focus{
+border-color:var(--accent);
+box-shadow:0 0 10px var(--accent);
+}
+input[type=range]{
+width:100%;
+accent-color:var(--accent);
+cursor:pointer;
+}
+.lobby-status{
+display:flex;
+align-items:center;
+gap:12px;
+padding:12px;
+border:1px solid var(--edge);
+background:var(--bg1);
+margin-top:12px;
+font-size:13px;
+color:var(--dim);
+min-height:52px;
+}
+.radar-spin{
+width:30px;
+height:30px;
+border-radius:50%;
+border:2px solid var(--edge);
+border-top-color:var(--accent);
+animation:spin 1.1s linear infinite;
+flex:none;
+position:relative;
+}
+.radar-spin::after{
+content:"";
+position:absolute;
+inset:6px;
+border-radius:50%;
+border:1px dashed var(--accent);
+animation:spin 2.4s linear infinite reverse;
+}
+@keyframes spin{
+to{
+transform:rotate(360deg);
+}
+}
+.mini-log{
+margin-top:12px;
+max-height:150px;
+overflow-y:auto;
+font-family:var(--mono);
+font-size:11px;
+color:var(--dim);
+border:1px solid var(--edge);
+background:var(--bg0);
+padding:8px;
+}
+.mini-log div{
+padding:2px 0;
+border-bottom:1px dotted rgba(255,255,255,.05);
+}
+.place-grid{
+display:grid;
+grid-template-columns:minmax(300px,560px) 1fr;
+gap:16px;
+align-items:start;
+}
+.board-frame{
+position:relative;
+border:1px solid var(--edge);
+background:var(--bg0);
+padding:6px;
+}
+.board-frame canvas{
+display:block;
+width:100%;
+aspect-ratio:1/1;
+cursor:crosshair;
+touch-action:none;
+}
+.board-title{
+display:flex;
+justify-content:space-between;
+align-items:center;
+font-size:12px;
+letter-spacing:2px;
+color:var(--dim);
+text-transform:uppercase;
+padding:6px 4px;
+}
+.board-title b{
+color:var(--accent);
+}
+.dock-list{
+display:flex;
+flex-direction:column;
+gap:8px;
+max-height:330px;
+overflow-y:auto;
+padding-right:4px;
+}
+.dock-item{
+display:flex;
+align-items:center;
+gap:10px;
+border:1px solid var(--edge);
+background:var(--bg1);
+padding:7px 10px;
+cursor:pointer;
+transition:all .15s ease;
+}
+.dock-item:hover{
+border-color:var(--accent2);
+}
+.dock-item.sel{
+border-color:var(--accent);
+box-shadow:0 0 12px var(--accent);
+background:var(--panel2);
+}
+.dock-item.done{
+opacity:.38;
+pointer-events:none;
+}
+.dock-item canvas{
+width:110px;
+height:34px;
+flex:none;
+}
+.dock-meta{
+flex:1;
+min-width:0;
+}
+.dock-meta .dn{
+font-size:12px;
+font-weight:700;
+color:var(--ink);
+}
+.dock-meta .ds{
+font-size:10px;
+color:var(--dim);
+font-family:var(--mono);
+}
+.dock-count{
+font-family:var(--mono);
+font-size:15px;
+color:var(--warn);
+}
+.preset-row{
+display:flex;
+flex-wrap:wrap;
+gap:6px;
+}
+.place-tools{
+display:flex;
+flex-wrap:wrap;
+gap:8px;
+margin-top:12px;
+}
+.stage-line{
+display:flex;
+gap:8px;
+margin:10px 0;
+flex-wrap:wrap;
+}
+.stage-pill{
+font-size:10px;
+letter-spacing:1px;
+padding:5px 10px;
+border:1px solid var(--edge);
+color:var(--dim);
+text-transform:uppercase;
+}
+.stage-pill.on{
+border-color:var(--warn);
+color:var(--warn);
+box-shadow:0 0 8px var(--warn);
+}
+.stage-pill.ok{
+border-color:var(--good);
+color:var(--good);
+}
+.info-box{
+font-size:12px;
+color:var(--dim);
+line-height:1.6;
+border:1px dashed var(--edge);
+padding:10px;
+margin-top:10px;
+background:var(--bg1);
+min-height:56px;
+}
+.info-box b{
+color:var(--accent2);
+}
+.tth-table{
+width:100%;
+font-size:11px;
+font-family:var(--mono);
+border-collapse:collapse;
+margin-top:6px;
+}
+.tth-table td{
+padding:3px 6px;
+border-bottom:1px dotted var(--edge);
+color:var(--dim);
+}
+.tth-table td:last-child{
+color:var(--ink);
+text-align:right;
+}
+.battle-head{
+display:flex;
+align-items:center;
+gap:14px;
+flex-wrap:wrap;
+padding:10px 14px;
+margin-bottom:12px;
+}
+.vs-block{
+display:flex;
+align-items:center;
+gap:10px;
+font-size:14px;
+}
+.vs-block .who{
+font-weight:800;
+color:var(--ink);
+}
+.vs-block .who.me{
+color:var(--accent);
+}
+.vs-block .who.foe{
+color:var(--danger);
+}
+.vs-block .vs{
+color:var(--warn);
+font-size:11px;
+letter-spacing:2px;
+}
+.ping-badge{
+font-family:var(--mono);
+font-size:11px;
+padding:4px 9px;
+border:1px solid var(--edge);
+color:var(--good);
+}
+.ping-badge.mid{
+color:var(--warn);
+}
+.ping-badge.bad{
+color:var(--danger);
+}
+.turn-banner{
+flex:1;
+text-align:center;
+font-size:17px;
+font-weight:900;
+letter-spacing:4px;
+text-transform:uppercase;
+padding:8px;
+min-width:180px;
+transition:all .3s ease;
+}
+.turn-banner.me{
+color:var(--accent);
+text-shadow:0 0 16px var(--accent);
+animation:pulseGlow 1.6s ease infinite;
+}
+.turn-banner.foe{
+color:var(--danger);
+text-shadow:0 0 16px var(--danger);
+}
+@keyframes pulseGlow{
+0%,100%{
+opacity:1;
+}
+50%{
+opacity:.55;
+}
+}
+.timer-wrap{
+display:none;
+align-items:center;
+gap:8px;
+min-width:170px;
+}
+.timer-wrap.on{
+display:flex;
+}
+.timer-track{
+flex:1;
+height:10px;
+background:var(--bg0);
+border:1px solid var(--edge);
+overflow:hidden;
+}
+.timer-fill{
+height:100%;
+width:100%;
+background:linear-gradient(90deg,var(--danger),var(--warn),var(--good));
+transition:width .1s linear;
+}
+.timer-text{
+font-family:var(--mono);
+font-size:15px;
+color:var(--warn);
+width:38px;
+text-align:right;
+}
+.battle-grid{
+display:grid;
+grid-template-columns:minmax(260px,1fr) minmax(250px,330px) minmax(260px,1fr);
+gap:14px;
+align-items:start;
+}
+.fleet-strip{
+display:flex;
+flex-wrap:wrap;
+gap:5px;
+padding:8px 4px 2px;
+min-height:34px;
+}
+.fs-ship{
+display:flex;
+gap:2px;
+align-items:center;
+padding:3px 5px;
+border:1px solid var(--edge);
+background:var(--bg1);
+}
+.fs-ship i{
+width:7px;
+height:7px;
+background:var(--accent);
+display:block;
+}
+.fs-ship i.hurt{
+background:var(--danger);
+}
+.fs-ship.dead{
+opacity:.32;
+}
+.fs-ship.dead i{
+background:var(--dim);
+}
+.fs-ship .fsn{
+font-size:8px;
+color:var(--dim);
+letter-spacing:.5px;
+margin-right:3px;
+text-transform:uppercase;
+}
+.side-col{
+display:flex;
+flex-direction:column;
+gap:12px;
+}
+.ability-bar{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:8px;
+}
+.ab-btn{
+border:1px solid var(--edge);
+background:var(--bg1);
+padding:9px 8px;
+cursor:pointer;
+text-align:center;
+transition:all .15s ease;
+position:relative;
+}
+.ab-btn:hover{
+border-color:var(--accent2);
+transform:translateY(-2px);
+}
+.ab-btn.armed{
+border-color:var(--warn);
+box-shadow:0 0 14px var(--warn);
+}
+.ab-btn.off{
+opacity:.35;
+pointer-events:none;
+}
+.ab-btn .ab-ico{
+font-size:20px;
+display:block;
+}
+.ab-btn .ab-name{
+font-size:9px;
+letter-spacing:1px;
+color:var(--ink);
+text-transform:uppercase;
+display:block;
+margin-top:3px;
+}
+.ab-btn .ab-ch{
+position:absolute;
+top:4px;
+right:6px;
+font-family:var(--mono);
+font-size:11px;
+color:var(--warn);
+}
+.battle-log{
+height:210px;
+overflow-y:auto;
+font-family:var(--mono);
+font-size:11px;
+background:var(--bg0);
+border:1px solid var(--edge);
+padding:8px;
+line-height:1.5;
+}
+.battle-log .l-me{
+color:var(--accent2);
+}
+.battle-log .l-foe{
+color:#ff9d94;
+}
+.battle-log .l-sys{
+color:var(--dim);
+}
+.battle-log .l-warn{
+color:var(--warn);
+}
+.battle-log .l-kill{
+color:var(--danger);
+font-weight:700;
+}
+.battle-log div{
+padding:2px 0;
+border-bottom:1px dotted rgba(255,255,255,.05);
+animation:logIn .3s ease;
+}
+@keyframes logIn{
+from{
+opacity:0;
+transform:translateX(-8px);
+}
+to{
+opacity:1;
+transform:translateX(0);
+}
+}
+.chat-panel{
+display:none;
+}
+.chat-panel.on{
+display:block;
+}
+.chat-list{
+height:130px;
+overflow-y:auto;
+background:var(--bg0);
+border:1px solid var(--edge);
+padding:8px;
+font-size:12px;
+}
+.chat-list .cm{
+margin-bottom:6px;
+line-height:1.4;
+animation:logIn .25s ease;
+}
+.chat-list .cm b{
+color:var(--accent);
+}
+.chat-list .cm.foe b{
+color:var(--danger);
+}
+.chat-list .cm.sys{
+color:var(--dim);
+font-style:italic;
+font-size:11px;
+}
+.chat-quick{
+display:flex;
+flex-wrap:wrap;
+gap:4px;
+margin:8px 0;
+}
+.chat-quick button{
+font-size:10px;
+padding:4px 8px;
+background:var(--bg1);
+border:1px solid var(--edge);
+color:var(--dim);
+cursor:pointer;
+transition:all .15s ease;
+}
+.chat-quick button:hover{
+color:var(--accent);
+border-color:var(--accent);
+}
+.signal-row{
+display:flex;
+gap:6px;
+margin-bottom:8px;
+}
+.signal-row button{
+flex:1;
+font-size:16px;
+padding:6px;
+background:var(--bg1);
+border:1px solid var(--edge);
+cursor:pointer;
+color:var(--warn);
+transition:all .15s ease;
+}
+.signal-row button:hover{
+border-color:var(--warn);
+box-shadow:0 0 10px var(--warn);
+transform:scale(1.06);
+}
+.chat-input-row{
+display:flex;
+gap:6px;
+}
+.chat-input-row input{
+flex:1;
+min-width:0;
+padding:8px;
+font-size:12px;
+}
+#signalBanner{
+position:fixed;
+top:74px;
+left:50%;
+transform:translateX(-50%) translateY(-30px);
+z-index:60;
+background:var(--panel);
+border:1px solid var(--warn);
+color:var(--warn);
+padding:12px 26px;
+font-size:15px;
+font-weight:800;
+letter-spacing:2px;
+opacity:0;
+pointer-events:none;
+transition:all .35s ease;
+box-shadow:0 0 30px var(--warn);
+clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);
+}
+#signalBanner.show{
+opacity:1;
+transform:translateX(-50%) translateY(0);
+}
+.stat-table{
+width:100%;
+border-collapse:collapse;
+font-size:12px;
+}
+.stat-table td{
+padding:7px 10px;
+border-bottom:1px solid var(--edge);
+color:var(--dim);
+}
+.stat-table td:last-child{
+text-align:right;
+color:var(--ink);
+font-family:var(--mono);
+font-weight:700;
+}
+.stat-table tr:hover td{
+background:rgba(255,255,255,.03);
+}
+.ach-grid{
+display:grid;
+grid-template-columns:repeat(auto-fill,minmax(230px,1fr));
+gap:12px;
+}
+.ach-card{
+border:1px solid var(--edge);
+background:var(--bg1);
+padding:14px;
+display:flex;
+gap:12px;
+align-items:flex-start;
+opacity:.45;
+transition:all .25s ease;
+clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%);
+}
+.ach-card.got{
+opacity:1;
+border-color:var(--warn);
+box-shadow:0 0 14px rgba(255,200,87,.25);
+}
+.ach-card .ach-ico{
+font-size:28px;
+flex:none;
+width:44px;
+height:44px;
+display:flex;
+align-items:center;
+justify-content:center;
+border:1px solid var(--edge);
+background:var(--bg0);
+}
+.ach-card.got .ach-ico{
+border-color:var(--warn);
+color:var(--warn);
+text-shadow:0 0 12px var(--warn);
+}
+.ach-card .ach-name{
+font-size:13px;
+font-weight:800;
+color:var(--ink);
+margin-bottom:3px;
+}
+.ach-card .ach-desc{
+font-size:11px;
+color:var(--dim);
+line-height:1.5;
+}
+.ach-card .ach-date{
+font-size:9px;
+color:var(--good);
+font-family:var(--mono);
+margin-top:4px;
+}
+.rank-hero{
+display:flex;
+gap:18px;
+align-items:center;
+flex-wrap:wrap;
+}
+.rank-badge{
+width:86px;
+height:86px;
+flex:none;
+}
+.rank-meta{
+flex:1;
+min-width:220px;
+}
+.rank-meta .rn{
+font-size:22px;
+font-weight:900;
+letter-spacing:3px;
+color:var(--warn);
+text-shadow:0 0 16px var(--warn);
+text-transform:uppercase;
+}
+.rank-meta .rr{
+font-size:12px;
+color:var(--dim);
+margin:4px 0 8px;
+font-family:var(--mono);
+}
+.rep-table{
+width:100%;
+border-collapse:collapse;
+font-size:12px;
+}
+.rep-table th{
+text-align:left;
+padding:8px 10px;
+color:var(--accent);
+font-size:10px;
+letter-spacing:2px;
+text-transform:uppercase;
+border-bottom:1px solid var(--edge);
+}
+.rep-table td{
+padding:8px 10px;
+border-bottom:1px solid var(--edge);
+color:var(--dim);
+}
+.rep-table tr:hover td{
+background:rgba(255,255,255,.03);
+}
+.rep-controls{
+display:flex;
+align-items:center;
+gap:10px;
+flex-wrap:wrap;
+margin-top:12px;
+padding:12px;
+}
+.rep-controls input[type=range]{
+flex:1;
+min-width:160px;
+}
+.speed-row{
+display:flex;
+gap:4px;
+}
+.speed-row button{
+padding:6px 10px;
+font-family:var(--mono);
+font-size:12px;
+background:var(--bg1);
+border:1px solid var(--edge);
+color:var(--dim);
+cursor:pointer;
+}
+.speed-row button.sel{
+border-color:var(--accent);
+color:var(--accent);
+box-shadow:0 0 8px var(--accent);
+}
+.rep-caption{
+font-family:var(--mono);
+font-size:13px;
+color:var(--warn);
+padding:10px;
+border:1px dashed var(--edge);
+margin-top:10px;
+min-height:40px;
+background:var(--bg0);
+}
+.modal-overlay{
+position:fixed;
+inset:0;
+z-index:80;
+background:rgba(0,0,0,.72);
+backdrop-filter:blur(4px);
+display:flex;
+align-items:center;
+justify-content:center;
+padding:18px;
+animation:fadeIn .25s ease;
+}
+@keyframes fadeIn{
+from{
+opacity:0;
+}
+to{
+opacity:1;
+}
+}
+.modal-box{
+background:linear-gradient(160deg,var(--panel),var(--panel2));
+border:1px solid var(--accent);
+max-width:560px;
+width:100%;
+max-height:88vh;
+overflow-y:auto;
+padding:22px;
+clip-path:polygon(0 0,calc(100% - 20px) 0,100% 20px,100% 100%,20px 100%,0 calc(100% - 20px));
+box-shadow:0 0 50px rgba(0,0,0,.8),0 0 24px var(--accent);
+animation:modalIn .3s ease;
+}
+@keyframes modalIn{
+from{
+opacity:0;
+transform:scale(.92) translateY(14px);
+}
+to{
+opacity:1;
+transform:scale(1) translateY(0);
+}
+}
+.modal-title{
+font-size:17px;
+font-weight:900;
+letter-spacing:3px;
+color:var(--accent);
+text-transform:uppercase;
+margin-bottom:14px;
+border-bottom:1px solid var(--edge);
+padding-bottom:10px;
+}
+.modal-body{
+font-size:13px;
+color:var(--ink);
+line-height:1.6;
+}
+.modal-buttons{
+display:flex;
+gap:10px;
+margin-top:18px;
+justify-content:flex-end;
+flex-wrap:wrap;
+}
+.form-row{
+margin-bottom:14px;
+}
+.form-row label{
+display:block;
+font-size:11px;
+letter-spacing:1px;
+color:var(--dim);
+text-transform:uppercase;
+margin-bottom:6px;
+}
+.form-row .range-val{
+font-family:var(--mono);
+color:var(--accent);
+float:right;
+}
+.go-banner{
+text-align:center;
+font-size:34px;
+font-weight:900;
+letter-spacing:8px;
+padding:16px 0;
+text-transform:uppercase;
+}
+.go-banner.win{
+color:var(--good);
+text-shadow:0 0 30px var(--good);
+animation:pulseGlow 1.4s ease infinite;
+}
+.go-banner.lose{
+color:var(--danger);
+text-shadow:0 0 30px var(--danger);
+}
+.go-sub{
+text-align:center;
+color:var(--dim);
+font-size:12px;
+margin-bottom:14px;
+}
+.go-ach{
+margin-top:12px;
+font-size:12px;
+color:var(--warn);
+}
+#toasts{
+position:fixed;
+right:16px;
+bottom:16px;
+z-index:90;
+display:flex;
+flex-direction:column;
+gap:8px;
+max-width:330px;
+}
+.toast{
+background:var(--panel);
+border:1px solid var(--accent);
+border-left-width:5px;
+color:var(--ink);
+padding:12px 16px;
+font-size:12px;
+line-height:1.5;
+box-shadow:0 6px 20px var(--shadow);
+animation:toastIn .35s ease;
+clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%);
+}
+.toast.warn{
+border-color:var(--warn);
+}
+.toast.err{
+border-color:var(--danger);
+}
+.toast.ach{
+border-color:var(--warn);
+background:linear-gradient(90deg,var(--panel),rgba(255,200,87,.12));
+}
+.toast.ach b{
+color:var(--warn);
+}
+.toast.out{
+animation:toastOut .3s ease forwards;
+}
+@keyframes toastIn{
+from{
+opacity:0;
+transform:translateX(60px);
+}
+to{
+opacity:1;
+transform:translateX(0);
+}
+}
+@keyframes toastOut{
+to{
+opacity:0;
+transform:translateX(60px);
+}
+}
+.empty-note{
+color:var(--dim);
+font-size:13px;
+text-align:center;
+padding:30px;
+border:1px dashed var(--edge);
+}
+.head-actions{
+display:flex;
+gap:8px;
+flex-wrap:wrap;
+}
+.kbd{
+font-family:var(--mono);
+font-size:10px;
+border:1px solid var(--edge);
+padding:1px 5px;
+color:var(--accent2);
+background:var(--bg0);
+}
+@media (max-width:1120px){
+.battle-grid{
+grid-template-columns:1fr 1fr;
+}
+.side-col{
+grid-column:1 / -1;
+order:3;
+}
+}
+@media (max-width:860px){
+.menu-wrap{
+grid-template-columns:1fr;
+}
+.lobby-grid{
+grid-template-columns:1fr;
+}
+.place-grid{
+grid-template-columns:1fr;
+}
+.battle-grid{
+grid-template-columns:1fr;
+}
+.battle-grid .foe-panel{
+order:1;
+}
+.battle-grid .side-col{
+order:2;
+}
+.battle-grid .my-panel{
+order:3;
+}
+.tb-brand{
+font-size:15px;
+letter-spacing:2px;
+}
+.menu-hero h1{
+font-size:24px;
+}
+}
+</style>
+</head>
+<body data-theme="radar" data-scan="0">
+<canvas id="bgCanvas"></canvas>
+<div id="scanlines"></div>
+<div id="app">
+<header id="topbar">
+<div class="tb-brand" id="tbHome">⚓ МОРСКОЙ БОЙ<small>TACTICAL FLEET COMMAND</small></div>
+<div class="tb-spacer"></div>
+<div class="tb-chip"><span class="rank-ico" id="tbRankIco">★</span><span id="tbRank">Юнга</span></div>
+<div class="tb-chip">Позывной <b id="tbName">Адмирал</b></div>
+<div class="tb-chip">Рейтинг <b id="tbRating">0</b></div>
+<div class="icon-btn" id="tbSound" title="Звук">🔊</div>
+<div class="icon-btn" id="tbSettings" title="Настройки">⚙</div>
+</header>
+<main>
+<section id="screen-menu" class="screen active">
+<div class="menu-wrap">
+<div class="panel menu-hero">
+<canvas id="menuRadar" width="380" height="380"></canvas>
+<h1>МОРСКОЙ БОЙ</h1>
+<div class="sub">P2P · WEBRTC · БОТЫ · ПОВТОРЫ</div>
+<div class="menu-buttons">
+<button class="btn primary" id="btnPlay">⚔ Новый бой</button>
+<button class="btn" id="btnNet">📡 Сетевая игра</button>
+<button class="btn" id="btnReplays">🎬 Архив повторов</button>
+<button class="btn" id="btnAch">🏅 Достижения и ранги</button>
+<button class="btn ghost" id="btnSettings2">⚙ Настройки</button>
+</div>
+</div>
+<div>
+<div class="panel">
+<h2>Оперативная сводка</h2>
+<div class="profile-card" id="menuProfile"></div>
+<div class="rankbar"><i id="menuRankBar"></i></div>
+<div class="menu-tip" id="menuTip"></div>
+</div>
+<div class="panel" style="margin-top:14px">
+<h2>Театр военных действий</h2>
+<table class="stat-table" id="menuModesTable"></table>
+</div>
+</div>
+</div>
+</section>
+<section id="screen-setup" class="screen">
+<div class="panel">
+<h2>Настройка матча — режим</h2>
+<div class="card-grid" id="modeGrid"></div>
+<h3>Противник</h3>
+<div class="card-grid" id="oppGrid"></div>
+<h3>Визуальная тема</h3>
+<div class="theme-row" id="themeRow"></div>
+<div class="info-box" id="setupInfo"></div>
+<div class="setup-actions">
+<button class="btn ghost" id="setupBack">← Назад</button>
+<button class="btn primary" id="setupGo">К расстановке флота →</button>
+</div>
+</div>
+</section>
+<section id="screen-lobby" class="screen">
+<div class="panel" style="margin-bottom:14px">
+<h2>P2P-лобби · WebRTC через PeerJS</h2>
+<div class="info-box">Режим боя: <b id="lobbyModeName">Классика</b>. Соединение устанавливается напрямую между браузерами, без сервера игры. Пригласите друга кодом или ссылкой.</div>
+</div>
+<div class="lobby-grid">
+<div class="panel">
+<h2>Создать комнату</h2>
+<button class="btn primary" id="btnCreate" style="width:100%">📡 Создать комнату</button>
+<div id="roomBox" style="display:none">
+<div class="room-code" id="roomCode">-----</div>
+<div class="link-box">
+<input type="text" id="roomLink" readonly>
+<button class="btn small" id="btnCopy">Копировать</button>
+</div>
+</div>
+<div class="lobby-status"><div class="radar-spin" id="lobbySpin" style="display:none"></div><span id="lobbyStatus">Комната не создана.</span></div>
+</div>
+<div class="panel">
+<h2>Подключиться к другу</h2>
+<div class="form-row">
+<label>Код комнаты друга</label>
+<input type="text" id="joinInput" maxlength="12" placeholder="Например: K7QX2">
+</div>
+<button class="btn" id="btnJoin" style="width:100%">🔗 Подключиться</button>
+<div class="mini-log" id="lobbyLog"></div>
+<div class="setup-actions">
+<button class="btn ghost" id="lobbyBack">← Назад</button>
+<button class="btn danger" id="btnCancelNet" style="display:none">Отменить</button>
+</div>
+</div>
+</div>
+</section>
+<section id="screen-placement" class="screen">
+<div class="place-grid">
+<div class="panel">
+<div class="board-title"><span>Расстановка флота — <b id="placeModeName">Классика</b></span><span class="kbd">R — поворот</span></div>
+<div class="board-frame"><canvas id="placeCanvas"></canvas></div>
+<div class="stage-line" id="placeStage"></div>
+<div class="info-box" id="placeHint"></div>
+</div>
+<div class="panel">
+<h2>Доки флота</h2>
+<div class="dock-list" id="dockList"></div>
+<h3>Тактические пресеты</h3>
+<div class="preset-row" id="presetRow"></div>
+<div class="place-tools">
+<button class="btn small" id="btnAuto">🎲 Авто</button>
+<button class="btn small" id="btnRotate">↻ Повернуть</button>
+<button class="btn small danger" id="btnClear">✕ Очистить</button>
+</div>
+<div class="info-box" id="placeInfo"></div>
+<div class="setup-actions">
+<button class="btn ghost" id="placeBack">← Назад</button>
+<button class="btn primary" id="btnReady" disabled>⚓ Готов к бою</button>
+</div>
+</div>
+</div>
+</section>
+<section id="screen-battle" class="screen">
+<div class="panel battle-head">
+<div class="vs-block">
+<span class="who me" id="btMe">Я</span>
+<span class="vs">VS</span>
+<span class="who foe" id="btFoe">Противник</span>
+</div>
+<span class="tag" id="btModeName">Классика</span>
+<span class="ping-badge" id="btPing" style="display:none">-- ms</span>
+<span class="tag" id="btTurnCount">Ход 1</span>
+<div class="turn-banner me" id="btTurn">ВАШ ХОД</div>
+<div class="timer-wrap" id="btTimerWrap">
+<div class="timer-track"><div class="timer-fill" id="btTimerBar"></div></div>
+<span class="timer-text" id="btTimerText">10</span>
+</div>
+<div class="head-actions">
+<button class="btn small ghost" id="btnHeat">🌡 Карта</button>
+<button class="btn small ghost" id="btnChatToggle" style="display:none">💬 Чат</button>
+<button class="btn small danger" id="btnSurrender">🏳 Сдаться</button>
+</div>
+</div>
+<div class="battle-grid">
+<div class="panel my-panel">
+<div class="board-title"><span>Ваш флот</span><b id="myAlive">10/10</b></div>
+<div class="board-frame"><canvas id="myCanvas"></canvas></div>
+<div class="fleet-strip" id="myFleetStrip"></div>
+</div>
+<div class="side-col">
+<div class="panel" id="abilityPanel" style="display:none">
+<h2>Спецспособности</h2>
+<div class="ability-bar" id="abilityBar"></div>
+</div>
+<div class="panel">
+<h2>Тактическая информация</h2>
+<div class="info-box" id="btInfo">Огонь по сетке противника.</div>
+</div>
+<div class="panel">
+<h2>Журнал боя</h2>
+<div class="battle-log" id="btLog"></div>
+</div>
+<div class="panel chat-panel" id="chatPanel">
+<h2>Связь с противником</h2>
+<div class="signal-row" id="signalRow"></div>
+<div class="chat-list" id="chatList"></div>
+<div class="chat-quick" id="chatQuick"></div>
+<div class="chat-input-row">
+<input type="text" id="chatInput" maxlength="120" placeholder="Сообщение...">
+<button class="btn small" id="btnChatSend">➤</button>
+</div>
+</div>
+</div>
+<div class="panel foe-panel">
+<div class="board-title"><span>Противник — туман войны</span><b id="foeAlive">10/10</b></div>
+<div class="board-frame"><canvas id="foeCanvas"></canvas></div>
+<div class="fleet-strip" id="foeFleetStrip"></div>
+</div>
+</div>
+</section>
+<section id="screen-replays" class="screen">
+<div class="panel">
+<h2>Архив боёв</h2>
+<table class="rep-table">
+<thead>
+<tr><th>Дата</th><th>Режим</th><th>Противник</th><th>Итог</th><th>Ходов</th><th></th></tr>
+</thead>
+<tbody id="repListBody"></tbody>
+</table>
+<div class="empty-note" id="replaysEmpty" style="display:none">Архив пуст. Сыграйте бой — повтор запишется автоматически.</div>
+<div class="setup-actions"><button class="btn ghost" id="replaysBack">← Назад</button></div>
+</div>
+</section>
+<section id="screen-replay" class="screen">
+<div class="panel">
+<h2 id="repTitle">Повтор боя</h2>
+<div class="battle-grid" style="grid-template-columns:1fr 1fr">
+<div class="board-frame"><canvas id="repMyCanvas"></canvas></div>
+<div class="board-frame"><canvas id="repFoeCanvas"></canvas></div>
+</div>
+<div class="rep-caption" id="repCaption">—</div>
+<div class="rep-controls panel">
+<button class="btn small" id="btnRepStart">⏮</button>
+<button class="btn small" id="btnRepBack1">◀</button>
+<button class="btn primary small" id="btnRepPlay">▶ Пуск</button>
+<button class="btn small" id="btnRepFwd1">▶</button>
+<button class="btn small" id="btnRepEnd">⏭</button>
+<input type="range" id="repSlider" min="0" max="0" value="0" step="1">
+<span class="tag" id="repTurnLabel">0 / 0</span>
+<div class="speed-row" id="repSpeedRow">
+<button data-sp="1" class="sel">x1</button>
+<button data-sp="2">x2</button>
+<button data-sp="4">x4</button>
+</div>
+<button class="btn ghost small" id="repExit">✕ Выйти</button>
+</div>
+</div>
+</section>
+<section id="screen-achievements" class="screen">
+<div class="panel" style="margin-bottom:14px">
+<h2>Звание и рейтинг</h2>
+<div class="rank-hero">
+<canvas class="rank-badge" id="rankBadge" width="172" height="172"></canvas>
+<div class="rank-meta">
+<div class="rn" id="rankName">Юнга</div>
+<div class="rr" id="rankRating">Рейтинг: 0 · До следующего звания: 100</div>
+<div class="rankbar"><i id="rankBar"></i></div>
+</div>
+</div>
+</div>
+<div class="panel" style="margin-bottom:14px">
+<h2>Статистика командира</h2>
+<table class="stat-table" id="statsBody"></table>
+</div>
+<div class="panel">
+<h2>Достижения <span id="achCount" style="color:var(--warn)"></span></h2>
+<div class="ach-grid" id="achGrid"></div>
+<div class="setup-actions"><button class="btn ghost" id="achBack">← Назад</button></div>
+</div>
+</section>
+</main>
+</div>
+<div id="signalBanner"></div>
+<div id="modal-root"></div>
+<div id="toasts"></div>
+<script>
+'use strict';
+const $ = function(id){
+return document.getElementById(id);
+};
+const $$ = function(sel,root){
+return Array.from((root||document).querySelectorAll(sel));
+};
+const clamp = function(v,a,b){
+return v<a?a:(v>b?b:v);
+};
+const lerp = function(a,b,t){
+return a+(b-a)*t;
+};
+const rnd = function(){
+return Math.random();
+};
+const rndi = function(n){
+return Math.floor(Math.random()*n);
+};
+const pick = function(arr){
+return arr[rndi(arr.length)];
+};
+const shuffle = function(arr){
+const a = arr.slice();
+for(let i=a.length-1;i>0;i--){
+const j = rndi(i+1);
+const t = a[i];
+a[i] = a[j];
+a[j] = t;
+}
+return a;
+};
+let UID_COUNTER = 1;
+const uid = function(){
+UID_COUNTER++;
+return 'u'+Date.now().toString(36)+'_'+UID_COUNTER;
+};
+const fnv1a = function(str){
+let h = 0x811c9dc5;
+for(let i=0;i<str.length;i++){
+h ^= str.charCodeAt(i);
+h = Math.imul(h,0x01000193);
+}
+return (h>>>0).toString(16);
+};
+const clone = function(o){
+return JSON.parse(JSON.stringify(o));
+};
+const pad2 = function(n){
+return (n<10?'0':'')+n;
+};
+const fmtClock = function(sec){
+const m = Math.floor(sec/60);
+const s = Math.floor(sec%60);
+return pad2(m)+':'+pad2(s);
+};
+const esc = function(s){
+return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+};
+const nowMs = function(){
+return performance.now();
+};
+const hash2 = function(x,y){
+const v = Math.sin(x*127.1+y*311.7)*43758.5453;
+return v-Math.floor(v);
+};
+const loadJSON = function(key,def){
+try{
+const raw = localStorage.getItem(key);
+if(!raw){
+return clone(def);
+}
+const v = JSON.parse(raw);
+return Object.assign(clone(def),v);
+}catch(e){
+return clone(def);
+}
+};
+const saveJSON = function(key,val){
+try{
+localStorage.setItem(key,JSON.stringify(val));
+}catch(e){
+}
+};
+const profile = loadJSON('sb_profile',{
+name:'Адмирал'
+});
+const settings = loadJSON('sb_settings',{
+theme:'radar',
+volMaster:0.8,
+volSfx:0.9,
+volAmb:0.5,
+quality:'high',
+muted:false
+});
+const stats = loadJSON('sb_stats',{
+games:0,
+wins:0,
+losses:0,
+shots:0,
+hits:0,
+kills:0,
+bestStreak:0,
+curStreak:0,
+totalTime:0,
+onlineGames:0,
+onlineWins:0,
+rating:0,
+perMode:{
+classic:{g:0,w:0},
+extended:{g:0,w:0},
+arcade:{g:0,w:0},
+blitz:{g:0,w:0}
+}
+});
+const achState = loadJSON('sb_ach',{});
+const patterns = loadJSON('sb_patterns',{
+n10:{place:new Array(100).fill(0),shot:new Array(100).fill(0),games:0},
+n12:{place:new Array(144).fill(0),shot:new Array(144).fill(0),games:0}
+});
+let replays = loadJSON('sb_replays',[]);
+const LETTERS = 'АБВГДЕЖЗИКЛМНОПР';
+const SHIP_TYPES = {
+patrol:{
+key:'patrol',
+name:'Катер',
+size:1,
+short:'КТ',
+tth:{
+tons:'28 т',
+speed:'42 уз',
+armor:'нет',
+guns:'1×20-мм пулемёт'
+}
+},
+torpedo:{
+key:'torpedo',
+name:'Торпедный катер',
+size:2,
+short:'ТК',
+tth:{
+tons:'95 т',
+speed:'38 уз',
+armor:'лёгкая',
+guns:'2×533-мм ТА'
+}
+},
+destroyer:{
+key:'destroyer',
+name:'Эсминец',
+size:2,
+short:'ЭМ',
+tth:{
+tons:'2100 т',
+speed:'34 уз',
+armor:'12 мм',
+guns:'2×130-мм АУ'
+}
+},
+missile:{
+key:'missile',
+name:'Ракетный катер',
+size:2,
+short:'РК',
+tth:{
+tons:'450 т',
+speed:'40 уз',
+armor:'8 мм',
+guns:'4×ПКР «Термит»'
+}
+},
+submarine:{
+key:'submarine',
+name:'Подлодка',
+size:3,
+short:'ПЛ',
+tth:{
+tons:'4800 т',
+speed:'25 уз',
+armor:'корпус 40 мм',
+guns:'6×533-мм ТА'
+}
+},
+cruiser:{
+key:'cruiser',
+name:'Крейсер',
+size:3,
+short:'КР',
+tth:{
+tons:'9800 т',
+speed:'32 уз',
+armor:'100 мм',
+guns:'3×180-мм башни'
+}
+},
+battleship:{
+key:'battleship',
+name:'Линкор',
+size:4,
+short:'ЛК',
+tth:{
+tons:'42000 т',
+speed:'28 уз',
+armor:'380 мм',
+guns:'3×406-мм башни'
+}
+},
+carrier:{
+key:'carrier',
+name:'Авианосец',
+size:5,
+short:'АВ',
+tth:{
+tons:'68000 т',
+speed:'30 уз',
+armor:'90 мм',
+guns:'48 самолётов'
+}
+}
+};
+const FLEET_STANDARD = [
+{type:'battleship',count:1},
+{type:'cruiser',count:2},
+{type:'destroyer',count:2},
+{type:'torpedo',count:1},
+{type:'patrol',count:4}
+];
+const FLEET_EXTENDED = [
+{type:'carrier',count:1},
+{type:'battleship',count:1},
+{type:'cruiser',count:2},
+{type:'submarine',count:1},
+{type:'destroyer',count:2},
+{type:'missile',count:1},
+{type:'torpedo',count:1},
+{type:'patrol',count:4}
+];
+const MODES = {
+classic:{
+key:'classic',
+name:'Классика',
+ico:'⚓',
+n:10,
+fleet:FLEET_STANDARD,
+mines:0,
+aa:0,
+abilities:false,
+timer:0,
+desc:'Канонический бой 10×10. Флот из 10 кораблей, 20 палуб. Попадание даёт право повторного выстрела.',
+tags:['10×10','10 кораблей','без таймера']
+},
+extended:{
+key:'extended',
+name:'Расширенный',
+ico:'🛡',
+n:12,
+fleet:FLEET_EXTENDED,
+mines:3,
+aa:2,
+abilities:false,
+timer:0,
+desc:'Поле 12×12, 13 кораблей (30 палуб), включая авианосец и подлодку. 3 мины на чистой воде: подрыв лишает хода и раскрывает соседние воды. 2 батареи ПВО ставятся на воду рядом с флотом: каждая перехватывает первое попадание по кораблю в зоне 3×3, палуба остаётся целой.',
+tags:['12×12','мины ×3','ПВО ×2','8 типов']
+},
+arcade:{
+key:'arcade',
+name:'Аркада',
+ico:'⚡',
+n:10,
+fleet:FLEET_STANDARD,
+mines:0,
+aa:0,
+abilities:true,
+timer:0,
+desc:'Классический флот плюс арсенал: сонар (разведка 3×3, ×2), авиаудар по линии из 5 клеток (×1), дымовая завеса на своём поле (×2), ремонт палубы (×1). ИИ-Стратег владеет тем же арсеналом.',
+tags:['способности','сонар','авиаудар','дым','ремонт']
+},
+blitz:{
+key:'blitz',
+name:'Блиц',
+ico:'⏱',
+n:10,
+fleet:FLEET_STANDARD,
+mines:0,
+aa:0,
+abilities:false,
+timer:10,
+desc:'Классика на скорость: 10 секунд на ход. Не успели — залп уходит в случайную клетку. Держите темп!',
+tags:['таймер 10 с','случайный залп','темп']
+}
+};
+const THEMES = {
+radar:{
+key:'radar',
+name:'Современный радар',
+bg0:'#04120b',
+bg1:'#071f14',
+panel:'#0a2418',
+panel2:'#0d2e1f',
+edge:'#1d5c3d',
+ink:'#d8ffe9',
+dim:'#6fae8f',
+accent:'#37ff9a',
+accent2:'#9dffd0',
+danger:'#ff5a4e',
+warn:'#ffc857',
+good:'#37ff9a',
+water0:'#06231a',
+water1:'#0a3527',
+wave:'rgba(90,255,170,0.10)',
+grid:'rgba(70,255,160,0.22)',
+gridBold:'rgba(70,255,160,0.5)',
+label:'#6fae8f',
+hull:'#4e7a63',
+deck:'#6f9c84',
+top:'#a8c9b6',
+line:'#1c3a2b',
+miss:'#7fd8b0',
+hit:'#ff8a4e',
+fog:'rgba(3,20,12,0.35)',
+glow:true,
+sweep:true,
+snow:false,
+paper:false,
+scan:false
+},
+ww2:{
+key:'ww2',
+name:'Вторая мировая',
+bg0:'#141b24',
+bg1:'#1d2733',
+panel:'#232f3d',
+panel2:'#2a3848',
+edge:'#46586e',
+ink:'#e8e4d8',
+dim:'#93a1b0',
+accent:'#e8c86a',
+accent2:'#f2e2ae',
+danger:'#e0563f',
+warn:'#e8c86a',
+good:'#8fc97a',
+water0:'#22415a',
+water1:'#2d5273',
+wave:'rgba(220,230,240,0.09)',
+grid:'rgba(210,220,230,0.20)',
+gridBold:'rgba(232,200,106,0.55)',
+label:'#aab8c6',
+hull:'#66707c',
+deck:'#8a949e',
+top:'#b8c0c8',
+line:'#2c343c',
+miss:'#cfd8e0',
+hit:'#ff9040',
+fog:'rgba(10,16,24,0.30)',
+glow:false,
+sweep:false,
+snow:false,
+paper:false,
+scan:false
+},
+parchment:{
+key:'parchment',
+name:'Пиратский пергамент',
+bg0:'#241a0e',
+bg1:'#332514',
+panel:'#3d2d18',
+panel2:'#4a3820',
+edge:'#7a5c33',
+ink:'#f0e2bc',
+dim:'#c2a878',
+accent:'#e8a83e',
+accent2:'#f5d68a',
+danger:'#c94f2e',
+warn:'#e8c86a',
+good:'#a8c96a',
+water0:'#cdb67e',
+water1:'#d9c48f',
+wave:'rgba(122,92,51,0.16)',
+grid:'rgba(91,66,38,0.45)',
+gridBold:'rgba(91,66,38,0.8)',
+label:'#5b4226',
+hull:'#5b4226',
+deck:'#7a5c33',
+top:'#a3814e',
+line:'#3a2a14',
+miss:'#5b4226',
+hit:'#c94f2e',
+fog:'rgba(122,92,51,0.14)',
+glow:false,
+sweep:false,
+snow:false,
+paper:true,
+scan:false
+},
+cyber:{
+key:'cyber',
+name:'Неоновый киберпанк',
+bg0:'#0a0618',
+bg1:'#120a28',
+panel:'#160d33',
+panel2:'#1c1140',
+edge:'#4b2a8a',
+ink:'#e8e0ff',
+dim:'#9a86d8',
+accent:'#ff2fd6',
+accent2:'#23e6ff',
+danger:'#ff3860',
+warn:'#ffe14d',
+good:'#23e6ff',
+water0:'#120a30',
+water1:'#1b0f45',
+wave:'rgba(35,230,255,0.10)',
+grid:'rgba(35,230,255,0.28)',
+gridBold:'rgba(255,47,214,0.6)',
+label:'#9a86d8',
+hull:'#3a2a6e',
+deck:'#5a44a8',
+top:'#8a76d8',
+line:'#160d33',
+miss:'#23e6ff',
+hit:'#ff2fd6',
+fog:'rgba(8,4,20,0.35)',
+glow:true,
+sweep:false,
+snow:false,
+paper:false,
+scan:true
+},
+arctic:{
+key:'arctic',
+name:'Арктический лёд',
+bg0:'#0e1c26',
+bg1:'#142836',
+panel:'#1a3242',
+panel2:'#203c4e',
+edge:'#3e6a84',
+ink:'#e8f6ff',
+dim:'#8fb8cc',
+accent:'#7fd8ff',
+accent2:'#ffffff',
+danger:'#ff6a5e',
+warn:'#ffd88a',
+good:'#9fe8c8',
+water0:'#274b60',
+water1:'#33607a',
+wave:'rgba(230,248,255,0.14)',
+grid:'rgba(200,235,255,0.25)',
+gridBold:'rgba(255,255,255,0.55)',
+label:'#a8d0e4',
+hull:'#5a7688',
+deck:'#7e98a8',
+top:'#c0d4e0',
+line:'#24384a',
+miss:'#d8f0ff',
+hit:'#ff9a5e',
+fog:'rgba(220,240,255,0.08)',
+glow:false,
+sweep:false,
+snow:true,
+paper:false,
+scan:false
+}
+};
+const BOT_LEVELS = [
+{
+lvl:1,
+key:'bot1',
+name:'Матрос',
+ico:'🎲',
+desc:'Стреляет наугад. Идеален для разминки и проверки новых тактик.',
+rating:8
+},
+{
+lvl:2,
+key:'bot2',
+name:'Капитан',
+ico:'🧭',
+desc:'Прочёсывает шахматную сетку и методично добивает раненые корабли по осям.',
+rating:14
+},
+{
+lvl:3,
+key:'bot3',
+name:'Адмирал',
+ico:'📊',
+desc:'Строит вероятностную тепловую карту всех позиций выживших кораблей на каждом ходу.',
+rating:22
+},
+{
+lvl:4,
+key:'bot4',
+name:'ИИ-Стратег',
+ico:'🧠',
+desc:'Адаптивная карта, анализ ваших паттернов, сонар с запоминанием целей, авиаудар, дым на своём флоте и ремонт.',
+rating:32
+}
+];
+const PRESETS = [
+{
+key:'perimeter',
+name:'Периметр',
+desc:'Крупные корабли вдоль кромок, мелочь в центре.'
+},
+{
+key:'checker',
+name:'Шахматы',
+desc:'Якоря на чётных диагоналях — против шахматного прочёса.'
+},
+{
+key:'bastion',
+name:'Бастион',
+desc:'Флагманы в укреплённом углу, заслон из мелочи.'
+},
+{
+key:'center',
+name:'Центральный кулак',
+desc:'Тяжёлые корабли в центре, катера по краям.'
+},
+{
+key:'wedge',
+name:'Диагональный клин',
+desc:'Флот вытянут вдоль главной диагонали.'
+}
+];
+const ABILITIES = {
+sonar:{
+key:'sonar',
+name:'Сонар',
+ico:'◎',
+charges:2,
+free:true,
+desc:'Разведка 3×3: покажет число неповреждённых палуб в квадрате. Ход не тратится.'
+},
+strike:{
+key:'strike',
+name:'Авиаудар',
+ico:'✈',
+charges:1,
+free:false,
+desc:'Залп по линии из 5 клеток (R — смена направления). Ход переходит противнику.'
+},
+smoke:{
+key:'smoke',
+name:'Дымзавеса',
+ico:'☁',
+charges:2,
+free:true,
+desc:'Накрывает 3×3 на своём поле на 3 вражеских выстрела: все попадания в дым — промахи. Ход не тратится.'
+},
+repair:{
+key:'repair',
+name:'Ремонт',
+ico:'🔧',
+charges:1,
+free:false,
+desc:'Восстанавливает одну подбитую палубу неповреждённого корабля. Тратит ход.'
+}
+};
+const ACH_LIST = [
+{
+id:'first_blood',
+name:'Первая кровь',
+ico:'🩸',
+desc:'Первое попадание по вражескому кораблю.'
+},
+{
+id:'first_win',
+name:'Боевое крещение',
+ico:'🎖',
+desc:'Одержать первую победу.'
+},
+{
+id:'admiral_slayer',
+name:'Гроза Адмирала',
+ico:'📊',
+desc:'Победить бота уровня «Адмирал».'
+},
+{
+id:'strategist_slayer',
+name:'Взломщик ИИ',
+ico:'🧠',
+desc:'Победить бота уровня «ИИ-Стратег».'
+},
+{
+id:'veteran',
+name:'Ветеран флота',
+ico:'⚓',
+desc:'Одержать 10 побед.'
+},
+{
+id:'flawless',
+name:'Неуязвимый',
+ico:'🛡',
+desc:'Победить, не потеряв ни одного корабля.'
+},
+{
+id:'sharpshooter',
+name:'Снайпер',
+ico:'🎯',
+desc:'Сделать 5 попаданий подряд.'
+},
+{
+id:'blitzkrieg',
+name:'Блицкриг',
+ico:'⏱',
+desc:'Победить в режиме «Блиц».'
+},
+{
+id:'technocrat',
+name:'Технократ',
+ico:'⚡',
+desc:'Использовать все 4 способности за один бой.'
+},
+{
+id:'minefield',
+name:'Минное поле',
+ico:'💣',
+desc:'Противник подрывается на 3 ваших минах за бой.'
+},
+{
+id:'net_captain',
+name:'Сетевой капитан',
+ico:'📡',
+desc:'Победить живого противника в P2P-матче.'
+},
+{
+id:'comeback',
+name:'Камбэк',
+ico:'🔥',
+desc:'Победить, имея всего 1 уцелевший корабль.'
+},
+{
+id:'leviathan',
+name:'Охотник на левиафанов',
+ico:'🐋',
+desc:'Потопить авианосец.'
+},
+{
+id:'streak3',
+name:'Серия побед',
+ico:'🌊',
+desc:'Выиграть 3 боя подряд.'
+},
+{
+id:'archivist',
+name:'Архивариус',
+ico:'🎬',
+desc:'Досмотреть повтор боя до конца.'
+}
+];
+const RANKS = [
+{r:0,name:'Юнга',stars:0},
+{r:100,name:'Матрос',stars:1},
+{r:250,name:'Старшина',stars:2},
+{r:450,name:'Мичман',stars:3},
+{r:700,name:'Лейтенант',stars:4},
+{r:1000,name:'Капитан',stars:5},
+{r:1400,name:'Командор',stars:6},
+{r:1900,name:'Адмирал',stars:7},
+{r:2500,name:'Адмирал флота',stars:8}
+];
+const QUICK_PHRASES = [
+'Удачной охоты!',
+'Хороший выстрел!',
+'Мимо!',
+'Ты обречён!',
+'Отличный бой!',
+'Реванш?'
+];
+const SIGNALS = [
+{
+ico:'◎',
+text:'СОНАР АКТИВЕН',
+sfx:'sonar'
+},
+{
+ico:'⚠',
+text:'ТРЕВОГА!',
+sfx:'alarm'
+},
+{
+ico:'✈',
+text:'АВИАУДАР!',
+sfx:'whistle'
+},
+{
+ico:'☠',
+text:'ПОСЛЕДНЕЕ ПРЕДУПРЕЖДЕНИЕ',
+sfx:'alarm'
+}
+];
+const TIPS = [
+'Совет: попадание даёт право повторного выстрела — добивайте раненые корабли.',
+'Совет: корабли не могут касаться друг друга даже углами. Используйте зазоры.',
+'Совет: в «Расширенном» режиме мина лишает противника хода и раскрывает соседние воды.',
+'Совет: клавиша R поворачивает корабль при расстановке и меняет ось авиаудара.',
+'Совет: сонар не тратит ход — разведайте квадрат перед решающим залпом.',
+'Совет: ИИ-Стратег запоминает ваши прошлые расстановки. Меняйте привычки.',
+'Совет: включите «Карту» в бою против бота, чтобы увидеть вероятности позиций.',
+'Совет: в Блице держите курсор на вероятной клетке — таймер не ждёт.',
+'Совет: дымовая завеса превращает попадания в промахи три вражеских выстрела.',
+'Совет: ПВО перехватывает лишь первое попадание в зоне — палуба остаётся целой, стреляйте снова.',
+'Совет: сонар ИИ-Стратега запоминает точные координаты найденных палуб — прячьте корабли от разведки дымом.'
+];
+const AudioSys = {
+ctx:null,
+master:null,
+sfxGain:null,
+ambGain:null,
+noiseBuf:null,
+ambNodes:null,
+init:function(){
+if(this.ctx){
+return;
+}
+try{
+const AC = window.AudioContext||window.webkitAudioContext;
+this.ctx = new AC();
+this.master = this.ctx.createGain();
+const comp = this.ctx.createDynamicsCompressor();
+comp.threshold.value = -18;
+comp.ratio.value = 6;
+this.master.connect(comp);
+comp.connect(this.ctx.destination);
+this.sfxGain = this.ctx.createGain();
+this.sfxGain.connect(this.master);
+this.ambGain = this.ctx.createGain();
+this.ambGain.connect(this.master);
+const len = this.ctx.sampleRate*2;
+this.noiseBuf = this.ctx.createBuffer(1,len,this.ctx.sampleRate);
+const data = this.noiseBuf.getChannelData(0);
+for(let i=0;i<len;i++){
+data[i] = Math.random()*2-1;
+}
+this.applyVolumes();
+this.startAmbient();
+}catch(e){
+this.ctx = null;
+}
+},
+resume:function(){
+if(this.ctx&&this.ctx.state==='suspended'){
+this.ctx.resume();
+}
+},
+applyVolumes:function(){
+if(!this.ctx){
+return;
+}
+const m = settings.muted?0:settings.volMaster;
+this.master.gain.value = m;
+this.sfxGain.gain.value = settings.volSfx;
+this.ambGain.gain.value = settings.volAmb*0.6;
+},
+tone:function(freq,type,dur,vol,slideTo,delay){
+if(!this.ctx){
+return;
+}
+const t0 = this.ctx.currentTime+(delay||0);
+const osc = this.ctx.createOscillator();
+const g = this.ctx.createGain();
+osc.type = type;
+osc.frequency.setValueAtTime(freq,t0);
+if(slideTo){
+osc.frequency.exponentialRampToValueAtTime(Math.max(20,slideTo),t0+dur);
+}
+g.gain.setValueAtTime(0.0001,t0);
+g.gain.exponentialRampToValueAtTime(vol,t0+0.012);
+g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+osc.connect(g);
+g.connect(this.sfxGain);
+osc.start(t0);
+osc.stop(t0+dur+0.05);
+},
+noise:function(dur,vol,fType,f0,f1,q,delay){
+if(!this.ctx){
+return;
+}
+const t0 = this.ctx.currentTime+(delay||0);
+const src = this.ctx.createBufferSource();
+src.buffer = this.noiseBuf;
+src.loop = true;
+const flt = this.ctx.createBiquadFilter();
+flt.type = fType;
+flt.frequency.setValueAtTime(f0,t0);
+if(f1){
+flt.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t0+dur);
+}
+flt.Q.value = q||1;
+const g = this.ctx.createGain();
+g.gain.setValueAtTime(0.0001,t0);
+g.gain.exponentialRampToValueAtTime(vol,t0+0.015);
+g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+src.connect(flt);
+flt.connect(g);
+g.connect(this.sfxGain);
+src.start(t0);
+src.stop(t0+dur+0.05);
+},
+click:function(){
+this.tone(720,'square',0.045,0.10);
+},
+hover:function(){
+this.tone(940,'sine',0.025,0.04);
+},
+shot:function(){
+this.noise(0.28,0.5,'lowpass',900,180,1);
+this.tone(95,'triangle',0.3,0.4,42);
+this.tone(1800,'square',0.03,0.12);
+},
+whistle:function(dur){
+this.tone(1500,'sine',dur||0.45,0.09,480);
+},
+explosion:function(big){
+const d = big?0.85:0.55;
+this.noise(d,big?0.85:0.6,'lowpass',2800,110,1);
+this.tone(70,'sine',d*0.8,big?0.7:0.45,28);
+this.noise(0.12,0.3,'highpass',2000,null,1,0.06);
+this.noise(0.1,0.22,'highpass',2600,null,1,0.16);
+},
+splash:function(){
+this.noise(0.35,0.35,'bandpass',1300,600,1.4);
+this.noise(0.08,0.16,'highpass',3000,null,1,0.1);
+this.noise(0.07,0.12,'highpass',3600,null,1,0.2);
+},
+sonar:function(){
+if(!this.ctx){
+return;
+}
+const t0 = this.ctx.currentTime;
+const osc = this.ctx.createOscillator();
+const g = this.ctx.createGain();
+const dly = this.ctx.createDelay();
+const fb = this.ctx.createGain();
+osc.type = 'sine';
+osc.frequency.value = 880;
+g.gain.setValueAtTime(0.0001,t0);
+g.gain.exponentialRampToValueAtTime(0.3,t0+0.01);
+g.gain.exponentialRampToValueAtTime(0.0001,t0+0.6);
+dly.delayTime.value = 0.28;
+fb.gain.value = 0.35;
+osc.connect(g);
+g.connect(this.sfxGain);
+g.connect(dly);
+dly.connect(fb);
+fb.connect(dly);
+dly.connect(this.sfxGain);
+osc.start(t0);
+osc.stop(t0+0.7);
+},
+alarm:function(){
+for(let i=0;i<3;i++){
+this.tone(640,'square',0.16,0.12,null,i*0.34);
+this.tone(470,'square',0.16,0.12,null,i*0.34+0.17);
+}
+},
+hitMetal:function(){
+this.tone(210,'square',0.12,0.3,120);
+this.noise(0.1,0.3,'highpass',2200,null,1);
+this.tone(1250,'sine',0.35,0.12,900);
+},
+sunk:function(){
+this.explosion(true);
+this.tone(220,'sawtooth',0.9,0.2,110,0.1);
+this.tone(262,'sawtooth',0.9,0.16,131,0.1);
+this.tone(330,'sawtooth',0.9,0.14,165,0.1);
+},
+win:function(){
+const seq = [523,659,784,1047];
+for(let i=0;i<seq.length;i++){
+this.tone(seq[i],'triangle',0.22,0.25,null,i*0.14);
+}
+this.tone(1319,'triangle',0.5,0.2,null,0.6);
+},
+lose:function(){
+this.tone(392,'sawtooth',1.1,0.22,180);
+this.noise(1.0,0.2,'lowpass',500,90,1);
+},
+tick:function(){
+this.tone(1050,'square',0.035,0.12);
+},
+chat:function(){
+this.tone(1320,'sine',0.07,0.12);
+this.tone(1760,'sine',0.06,0.1,null,0.08);
+},
+ability:function(){
+this.tone(320,'sine',0.3,0.2,1250);
+},
+mine:function(){
+this.explosion(true);
+this.tone(500,'square',0.2,0.15,240,0.15);
+},
+repair:function(){
+for(let i=0;i<4;i++){
+this.tone(500+i*120,'square',0.04,0.12,null,i*0.09);
+}
+this.tone(600,'sine',0.3,0.15,1200,0.36);
+},
+startAmbient:function(){
+if(!this.ctx||this.ambNodes){
+return;
+}
+const src = this.ctx.createBufferSource();
+src.buffer = this.noiseBuf;
+src.loop = true;
+const flt = this.ctx.createBiquadFilter();
+flt.type = 'lowpass';
+flt.frequency.value = 320;
+const g = this.ctx.createGain();
+g.gain.value = 0.05;
+const lfo = this.ctx.createOscillator();
+const lfoG = this.ctx.createGain();
+lfo.frequency.value = 0.08;
+lfoG.gain.value = 130;
+lfo.connect(lfoG);
+lfoG.connect(flt.frequency);
+const wind = this.ctx.createBufferSource();
+wind.buffer = this.noiseBuf;
+wind.loop = true;
+const wflt = this.ctx.createBiquadFilter();
+wflt.type = 'bandpass';
+wflt.frequency.value = 650;
+wflt.Q.value = 0.6;
+const wg = this.ctx.createGain();
+wg.gain.value = 0.012;
+src.connect(flt);
+flt.connect(g);
+g.connect(this.ambGain);
+wind.connect(wflt);
+wflt.connect(wg);
+wg.connect(this.ambGain);
+src.start();
+wind.start();
+lfo.start();
+this.ambNodes = [
+src,
+wind,
+lfo
+];
+}
+};
+const G = {
+screen:'menu',
+setup:{
+mode:'classic',
+opp:'bot2'
+},
+match:null,
+place:null,
+bot:null,
+rep:null,
+targeting:null,
+heatOn:false,
+heatCache:null,
+heatVer:0,
+viewVer:0,
+anim:{
+t:0,
+sweep:0
+},
+shake:0,
+pendingMarks:new Map(),
+botThinkAt:0,
+botBusy:false,
+hover:{
+foe:null,
+my:null,
+place:null
+},
+strikeDir:0,
+lastTickSec:-1,
+autoJoin:null,
+modalStack:[]
+};
+const parts = [];
+const QUALITY_CAP = {
+low:260,
+med:620,
+high:1200
+};
+const partCap = function(){
+return QUALITY_CAP[settings.quality]||1200;
+};
+const addPart = function(p){
+if(parts.length>=partCap()){
+parts.shift();
+}
+parts.push(p);
+};
+const cellCenter = function(m,x,y){
+return {
+x:m.ox+(x+0.5)*m.cell,
+y:m.oy+(y+0.5)*m.cell
+};
+};
+const spawnShell = function(side,tx,ty,onLand,dur){
+const sx = -0.8;
+const sy = side===0?10.5:10.5;
+addPart({
+kind:'shell',
+side:side,
+sx:sx,
+sy:sy,
+tx:tx+0.5,
+ty:ty+0.5,
+h:2.6+rnd()*1.4,
+t:0,
+dur:dur||0.48,
+onLand:onLand
+});
+};
+const spawnSplash = function(side,x,y,big){
+const n = big?26:14;
+for(let i=0;i<n;i++){
+const a = rnd()*Math.PI*2;
+const sp = 0.6+rnd()*2.2;
+addPart({
+kind:'drop',
+side:side,
+x:x+0.5,
+y:y+0.5,
+vx:Math.cos(a)*sp*0.5,
+vy:-1.2-rnd()*2.4,
+g:6,
+life:0,
+ttl:0.5+rnd()*0.4,
+size:0.05+rnd()*0.07
+});
+}
+addPart({
+kind:'ring',
+side:side,
+x:x+0.5,
+y:y+0.5,
+life:0,
+ttl:0.8,
+size:0.1,
+grow:big?2.4:1.5,
+color:'water'
+});
+};
+const spawnExplosion = function(side,x,y,big){
+const n = big?42:24;
+for(let i=0;i<n;i++){
+const a = rnd()*Math.PI*2;
+const sp = 1+rnd()*(big?4.2:2.8);
+addPart({
+kind:'spark',
+side:side,
+x:x+0.5,
+y:y+0.5,
+vx:Math.cos(a)*sp,
+vy:Math.sin(a)*sp-1,
+g:4.5,
+life:0,
+ttl:0.4+rnd()*0.5,
+size:0.05+rnd()*0.09
+});
+}
+for(let i=0;i<(big?10:5);i++){
+addPart({
+kind:'smoke',
+side:side,
+x:x+0.3+rnd()*0.4,
+y:y+0.3+rnd()*0.4,
+vx:(rnd()-0.5)*0.5,
+vy:-0.5-rnd()*0.7,
+life:0,
+ttl:1.4+rnd()*1.4,
+size:0.16+rnd()*0.2
+});
+}
+for(let i=0;i<(big?8:4);i++){
+const a = rnd()*Math.PI*2;
+addPart({
+kind:'debris',
+side:side,
+x:x+0.5,
+y:y+0.5,
+vx:Math.cos(a)*(1+rnd()*2),
+vy:-1.5-rnd()*2.5,
+g:7,
+rot:rnd()*6,
+vr:(rnd()-0.5)*12,
+life:0,
+ttl:0.7+rnd()*0.5,
+size:0.06+rnd()*0.06
+});
+}
+addPart({
+kind:'flash',
+side:side,
+x:x+0.5,
+y:y+0.5,
+life:0,
+ttl:0.22,
+size:big?1.1:0.7
+});
+addPart({
+kind:'ring',
+side:side,
+x:x+0.5,
+y:y+0.5,
+life:0,
+ttl:0.55,
+size:0.1,
+grow:big?3.2:2.0,
+color:'fire'
+});
+};
+const spawnFireTick = function(side,x,y){
+addPart({
+kind:'fire',
+side:side,
+x:x+0.25+rnd()*0.5,
+y:y+0.35+rnd()*0.4,
+vx:(rnd()-0.5)*0.3,
+vy:-0.7-rnd()*0.8,
+life:0,
+ttl:0.3+rnd()*0.35,
+size:0.10+rnd()*0.12
+});
+if(rnd()<0.4){
+addPart({
+kind:'smoke',
+side:side,
+x:x+0.3+rnd()*0.4,
+y:y+0.2,
+vx:(rnd()-0.5)*0.4+0.15,
+vy:-0.5-rnd()*0.5,
+life:0,
+ttl:1.2+rnd()*1.6,
+size:0.12+rnd()*0.16
+});
+}
+};
+const spawnSonarRing = function(side,x,y){
+addPart({
+kind:'sonar',
+side:side,
+x:x+0.5,
+y:y+0.5,
+life:0,
+ttl:1.3,
+size:0.2,
+grow:4.5
+});
+};
+const spawnRepairFx = function(side,x,y){
+for(let i=0;i<10;i++){
+const a = rnd()*Math.PI*2;
+addPart({
+kind:'spark',
+side:side,
+x:x+0.5,
+y:y+0.5,
+vx:Math.cos(a)*1.2,
+vy:Math.sin(a)*1.2,
+g:0,
+life:0,
+ttl:0.5,
+size:0.05,
+color:'good'
+});
+}
+};
+const updateParts = function(dt){
+for(let i=parts.length-1;i>=0;i--){
+const p = parts[i];
+p.life += dt;
+if(p.kind==='shell'){
+p.t += dt/p.dur;
+if(p.t>=1){
+parts.splice(i,1);
+if(p.onLand){
+p.onLand();
+}
+}
+continue;
+}
+if(p.life>=p.ttl){
+parts.splice(i,1);
+continue;
+}
+if(p.vx!==undefined){
+p.x += p.vx*dt;
+p.y += p.vy*dt;
+}
+if(p.g){
+p.vy += p.g*dt;
+}
+if(p.vr){
+p.rot += p.vr*dt;
+}
+}
+};
+const drawParts = function(ctx,side,m){
+const th = theme();
+for(let i=0;i<parts.length;i++){
+const p = parts[i];
+if(p.side!==side){
+continue;
+}
+const k = p.life/p.ttl;
+if(p.kind==='shell'){
+const t = clamp(p.t,0,1);
+const px = lerp(p.sx,p.tx,t);
+const py = lerp(p.sy,p.ty,t)-p.h*4*t*(1-t);
+const X = m.ox+px*m.cell;
+const Y = m.oy+py*m.cell;
+ctx.fillStyle = th.warn;
+ctx.beginPath();
+ctx.arc(X,Y,m.cell*0.09,0,Math.PI*2);
+ctx.fill();
+ctx.fillStyle = 'rgba(255,220,140,0.4)';
+ctx.beginPath();
+ctx.arc(X,Y,m.cell*0.18,0,Math.PI*2);
+ctx.fill();
+if(rnd()<0.6){
+addPart({
+kind:'spark',
+side:side,
+x:px,
+y:py,
+vx:(rnd()-0.5)*0.4,
+vy:(rnd()-0.5)*0.4,
+g:0,
+life:0,
+ttl:0.2,
+size:0.04,
+color:'warn'
+});
+}
+continue;
+}
+const X = m.ox+p.x*m.cell;
+const Y = m.oy+p.y*m.cell;
+if(p.kind==='drop'){
+ctx.globalAlpha = 1-k;
+ctx.fillStyle = th.paper?'rgba(91,66,38,0.8)':'rgba(190,230,255,0.85)';
+ctx.beginPath();
+ctx.arc(X,Y,p.size*m.cell,0,Math.PI*2);
+ctx.fill();
+ctx.globalAlpha = 1;
+}else if(p.kind==='spark'){
+ctx.globalAlpha = 1-k;
+ctx.fillStyle = p.color==='good'?th.good:(p.color==='warn'?th.warn:th.hit);
+ctx.beginPath();
+ctx.arc(X,Y,p.size*m.cell*(1-k*0.5),0,Math.PI*2);
+ctx.fill();
+ctx.globalAlpha = 1;
+}else if(p.kind==='smoke'){
+ctx.globalAlpha = (1-k)*0.45;
+ctx.fillStyle = 'rgba(30,30,34,0.9)';
+ctx.beginPath();
+ctx.arc(X,Y,p.size*m.cell*(0.6+k*1.6),0,Math.PI*2);
+ctx.fill();
+ctx.globalAlpha = 1;
+}else if(p.kind==='fire'){
+ctx.globalAlpha = 1-k;
+const r = p.size*m.cell*(1-k*0.4);
+const grad = ctx.createRadialGradient(X,Y,0,X,Y,r);
+grad.addColorStop(0,'#fff3b0');
+grad.addColorStop(0.4,'#ff9a3c');
+grad.addColorStop(1,'rgba(255,60,20,0)');
+ctx.fillStyle = grad;
+ctx.beginPath();
+ctx.arc(X,Y,r,0,Math.PI*2);
+ctx.fill();
+ctx.globalAlpha = 1;
+}else if(p.kind==='debris'){
+ctx.globalAlpha = 1-k;
+ctx.save();
+ctx.translate(X,Y);
+ctx.rotate(p.rot);
+ctx.fillStyle = th.line;
+ctx.fillRect(-p.size*m.cell,-p.size*m.cell*0.4,p.size*2*m.cell,p.size*0.8*m.cell);
+ctx.restore();
+ctx.globalAlpha = 1;
+}else if(p.kind==='flash'){
+ctx.globalAlpha = (1-k)*0.9;
+const r = p.size*m.cell*(0.5+k);
+const grad = ctx.createRadialGradient(X,Y,0,X,Y,r);
+grad.addColorStop(0,'rgba(255,255,230,0.95)');
+grad.addColorStop(1,'rgba(255,160,60,0)');
+ctx.fillStyle = grad;
+ctx.beginPath();
+ctx.arc(X,Y,r,0,Math.PI*2);
+ctx.fill();
+ctx.globalAlpha = 1;
+}else if(p.kind==='ring'){
+ctx.globalAlpha = (1-k)*0.7;
+ctx.strokeStyle = p.color==='fire'?th.hit:th.miss;
+ctx.lineWidth = Math.max(1,m.cell*0.05*(1-k));
+ctx.beginPath();
+ctx.arc(X,Y,(p.size+p.grow*k)*m.cell,0,Math.PI*2);
+ctx.stroke();
+ctx.globalAlpha = 1;
+}else if(p.kind==='sonar'){
+ctx.globalAlpha = (1-k)*0.8;
+ctx.strokeStyle = th.accent2;
+ctx.lineWidth = Math.max(1,m.cell*0.06*(1-k));
+ctx.beginPath();
+ctx.arc(X,Y,(p.size+p.grow*k)*m.cell,0,Math.PI*2);
+ctx.stroke();
+ctx.globalAlpha = 1;
+}
+}
+};
+const theme = function(){
+return THEMES[settings.theme]||THEMES.radar;
+};
+const applyTheme = function(){
+const th = theme();
+const root = document.documentElement;
+root.style.setProperty('--bg0',th.bg0);
+root.style.setProperty('--bg1',th.bg1);
+root.style.setProperty('--panel',th.panel);
+root.style.setProperty('--panel2',th.panel2);
+root.style.setProperty('--edge',th.edge);
+root.style.setProperty('--ink',th.ink);
+root.style.setProperty('--dim',th.dim);
+root.style.setProperty('--accent',th.accent);
+root.style.setProperty('--accent2',th.accent2);
+root.style.setProperty('--danger',th.danger);
+root.style.setProperty('--warn',th.warn);
+root.style.setProperty('--good',th.good);
+root.style.setProperty('--water',th.water1);
+document.body.dataset.theme = th.key;
+document.body.dataset.scan = th.scan?'1':'0';
+};
+const idxOf = function(n,x,y){
+return y*n+x;
+};
+const inB = function(n,x,y){
+return x>=0&&y>=0&&x<n&&y<n;
+};
+const cellsFor = function(type,x,y,dir){
+const len = SHIP_TYPES[type].size;
+const cells = [];
+for(let i=0;i<len;i++){
+cells.push({
+x:dir===0?x+i:x,
+y:dir===1?y+i:y
+});
+}
+return cells;
+};
+const makeBoard = function(n){
+return {
+n:n,
+ships:[],
+grid:new Array(n*n).fill(-1),
+marks:new Array(n*n).fill(0),
+mines:[],
+aa:[],
+smoke:[],
+scans:[]
+};
+};
+const shipAt = function(board,x,y){
+for(let s=0;s<board.ships.length;s++){
+const ship = board.ships[s];
+for(let d=0;d<ship.cells.length;d++){
+if(ship.cells[d].x===x&&ship.cells[d].y===y){
+return {
+ship:ship,
+deck:d,
+index:s
+};
+}
+}
+}
+return null;
+};
+const rebuildGrid = function(board){
+board.grid = new Array(board.n*board.n).fill(-1);
+for(let s=0;s<board.ships.length;s++){
+const cells = board.ships[s].cells;
+for(let d=0;d<cells.length;d++){
+board.grid[idxOf(board.n,cells[d].x,cells[d].y)] = s;
+}
+}
+};
+const isWaterCell = function(board,x,y){
+if(!inB(board.n,x,y)){
+return false;
+}
+const i = idxOf(board.n,x,y);
+if(board.grid[i]!==-1){
+return false;
+}
+if(shipAt(board,x,y)){
+return false;
+}
+if(board.mines.indexOf(i)>=0){
+return false;
+}
+return true;
+};
+const sanitizeSpecials = function(board){
+for(let i=board.mines.length-1;i>=0;i--){
+const mi = board.mines[i];
+const x = mi%board.n;
+const y = Math.floor(mi/board.n);
+if(!inB(board.n,x,y)||shipAt(board,x,y)){
+board.mines.splice(i,1);
+}
+}
+for(let a=board.aa.length-1;a>=0;a--){
+const z = board.aa[a];
+if(!inB(board.n,z.x,z.y)||shipAt(board,z.x,z.y)){
+board.aa.splice(a,1);
+}
+}
+};
+const canPlace = function(board,cells){
+const n = board.n;
+for(let i=0;i<cells.length;i++){
+const c = cells[i];
+if(!inB(n,c.x,c.y)){
+return false;
+}
+for(let dy=-1;dy<=1;dy++){
+for(let dx=-1;dx<=1;dx++){
+const nx = c.x+dx;
+const ny = c.y+dy;
+if(inB(n,nx,ny)&&board.grid[idxOf(n,nx,ny)]!==-1){
+return false;
+}
+}
+}
+}
+return true;
+};
+const addShip = function(board,type,x,y,dir){
+const cells = cellsFor(type,x,y,dir);
+const L = SHIP_TYPES[type].size;
+const ship = {
+id:uid(),
+type:type,
+x:x,
+y:y,
+dir:dir,
+size:L,
+hits:new Array(L).fill(false),
+sunk:false,
+cells:cells
+};
+board.ships.push(ship);
+const si = board.ships.length-1;
+for(let i=0;i<L;i++){
+board.grid[idxOf(board.n,cells[i].x,cells[i].y)] = si;
+}
+for(let i=0;i<L;i++){
+const gi = idxOf(board.n,cells[i].x,cells[i].y);
+if(board.grid[gi]!==si){
+board.grid[gi] = si;
+}
+}
+return ship;
+};
+const removeShip = function(board,shipId){
+const si = board.ships.findIndex(function(s){
+return s.id===shipId;
+});
+if(si<0){
+return null;
+}
+const ship = board.ships[si];
+board.ships.splice(si,1);
+rebuildGrid(board);
+return ship;
+};
+const presetWeight = function(key,n,x,y,size){
+const cx = (n-1)/2;
+const cy = (n-1)/2;
+const edge = Math.min(x,y,n-1-x,n-1-y);
+if(key==='perimeter'){
+return size>=3?(edge<=1?1:0.12):(edge>=2?0.9:0.3);
+}
+if(key==='checker'){
+return ((x+y)%2===0)?1:0.15;
+}
+if(key==='bastion'){
+const corner = (x<n*0.45&&y<n*0.45);
+return size>=3?(corner?1:0.1):(corner?0.15:0.9);
+}
+if(key==='center'){
+const d = Math.max(Math.abs(x-cx),Math.abs(y-cy));
+return size>=3?(d<=n*0.28?1:0.12):(d>=n*0.3?0.95:0.2);
+}
+if(key==='wedge'){
+const d = Math.abs(x-y);
+return d<=2?1:0.12;
+}
+return 1;
+};
+const autoPlace = function(board,fleet,weightFn,rngFn){
+const rr = rngFn||rnd;
+const units = [];
+for(let f=0;f<fleet.length;f++){
+for(let c=0;c<fleet[f].count;c++){
+units.push(fleet[f].type);
+}
+}
+units.sort(function(a,b){
+return SHIP_TYPES[b].size-SHIP_TYPES[a].size;
+});
+for(let attempt=0;attempt<140;attempt++){
+board.ships = [];
+board.grid = new Array(board.n*board.n).fill(-1);
+let ok = true;
+for(let u=0;u<units.length;u++){
+let placed = false;
+for(let t=0;t<600;t++){
+const dir = rr()<0.5?0:1;
+const x = Math.floor(rr()*board.n);
+const y = Math.floor(rr()*board.n);
+if(weightFn){
+const w = weightFn(board.n,x,y,SHIP_TYPES[units[u]].size);
+if(rr()>w){
+continue;
+}
+}
+const cells = cellsFor(units[u],x,y,dir);
+if(canPlace(board,cells)){
+addShip(board,units[u],x,y,dir);
+placed = true;
+break;
+}
+}
+if(!placed){
+ok = false;
+break;
+}
+}
+if(ok){
+rebuildGrid(board);
+return true;
+}
+}
+return false;
+};
+const fleetAliveCount = function(board){
+let c = 0;
+for(let i=0;i<board.ships.length;i++){
+if(!board.ships[i].sunk){
+c++;
+}
+}
+return c;
+};
+const aliveLengths = function(board){
+const arr = [];
+for(let i=0;i<board.ships.length;i++){
+if(!board.ships[i].sunk){
+arr.push(board.ships[i].size);
+}
+}
+return arr;
+};
+const viewAliveLengths = function(view,fleet){
+const counts = {};
+for(let i=0;i<fleet.length;i++){
+counts[fleet[i].type] = fleet[i].count;
+}
+for(let i=0;i<view.sunk.length;i++){
+const t = view.sunk[i].type;
+if(counts[t]){
+counts[t]--;
+}
+}
+const arr = [];
+const keys = Object.keys(counts);
+for(let i=0;i<keys.length;i++){
+for(let c=0;c<counts[keys[i]];c++){
+arr.push(SHIP_TYPES[keys[i]].size);
+}
+}
+return arr;
+};
+const makeView = function(n){
+return {
+n:n,
+marks:new Array(n*n).fill(0),
+sunk:[],
+scans:[],
+smoke:[],
+revealed:false,
+full:null
+};
+};
+const serializeSmoke = function(board){
+return board.smoke.map(function(s){
+return {
+x:s.x,
+y:s.y,
+ttl:s.ttl
+};
+});
+};
+const computePublic = function(board){
+const sunk = [];
+for(let i=0;i<board.ships.length;i++){
+const s = board.ships[i];
+if(s.sunk){
+sunk.push([
+s.type,
+s.x,
+s.y,
+s.dir
+]);
+}
+}
+sunk.sort(function(a,b){
+return (a[2]*100+a[1])-(b[2]*100+b[1]);
+});
+const sm = board.smoke.map(function(s){
+return [
+s.x,
+s.y,
+s.ttl
+];
+});
+const sc = board.scans.map(function(s){
+return [
+s.x,
+s.y,
+s.c
+];
+});
+return {
+m:board.marks,
+s:sunk,
+sm:sm,
+sc:sc
+};
+};
+const csPublic = function(board){
+return fnv1a(JSON.stringify(computePublic(board)));
+};
+const csView = function(view){
+const sunk = view.sunk.map(function(s){
+return [
+s.type,
+s.x,
+s.y,
+s.dir
+];
+});
+sunk.sort(function(a,b){
+return (a[2]*100+a[1])-(b[2]*100+b[1]);
+});
+const sm = view.smoke.map(function(s){
+return [
+s.x,
+s.y,
+s.ttl
+];
+});
+const sc = view.scans.map(function(s){
+return [
+s.x,
+s.y,
+s.c
+];
+});
+return fnv1a(JSON.stringify({
+m:view.marks,
+s:sunk,
+sm:sm,
+sc:sc
+}));
+};
+const inZone = function(z,x,y){
+return Math.abs(x-z.x)<=1&&Math.abs(y-z.y)<=1;
+};
+const tickSmoke = function(board){
+for(let i=board.smoke.length-1;i>=0;i--){
+board.smoke[i].ttl--;
+if(board.smoke[i].ttl<=0){
+board.smoke.splice(i,1);
+}
+}
+};
+const resolveShot = function(board,x,y){
+const n = board.n;
+const i = idxOf(n,x,y);
+const payload = {
+x:x,
+y:y,
+r:'miss',
+extra:[]
+};
+if(board.marks[i]!==0){
+payload.r = 'dup';
+return payload;
+}
+let smoked = false;
+for(let s=0;s<board.smoke.length;s++){
+if(inZone(board.smoke[s],x,y)){
+smoked = true;
+break;
+}
+}
+if(smoked){
+board.marks[i] = 1;
+payload.r = 'smoke';
+tickSmoke(board);
+payload.smoke = serializeSmoke(board);
+payload.cs = csPublic(board);
+return payload;
+}
+const loc = shipAt(board,x,y);
+if(loc){
+if(board.grid[i]!==loc.index){
+board.grid[i] = loc.index;
+}
+}else{
+if(board.grid[i]!==-1){
+board.grid[i] = -1;
+}
+}
+const mi = board.mines.indexOf(i);
+if(mi>=0){
+if(loc){
+board.mines.splice(mi,1);
+}else{
+board.mines.splice(mi,1);
+board.marks[i] = 1;
+payload.r = 'mine';
+const dirs = [
+[1,0],
+[-1,0],
+[0,1],
+[0,-1]
+];
+for(let d=0;d<dirs.length;d++){
+const nx = x+dirs[d][0];
+const ny = y+dirs[d][1];
+if(inB(n,nx,ny)){
+const ni = idxOf(n,nx,ny);
+if(board.marks[ni]===0&&!shipAt(board,nx,ny)){
+board.marks[ni] = 1;
+payload.extra.push([
+nx,
+ny
+]);
+}
+}
+}
+tickSmoke(board);
+payload.smoke = serializeSmoke(board);
+payload.cs = csPublic(board);
+return payload;
+}
+}
+if(!loc){
+board.marks[i] = 1;
+payload.r = 'miss';
+tickSmoke(board);
+payload.smoke = serializeSmoke(board);
+payload.cs = csPublic(board);
+return payload;
+}
+const ship = loc.ship;
+for(let a=0;a<board.aa.length;a++){
+const z = board.aa[a];
+if(z.charges>0&&inZone(z,x,y)){
+z.charges--;
+payload.r = 'aa';
+payload.deck = true;
+tickSmoke(board);
+payload.smoke = serializeSmoke(board);
+payload.cs = csPublic(board);
+return payload;
+}
+}
+const deck = loc.deck;
+ship.hits[deck] = true;
+board.marks[i] = 2;
+let all = true;
+for(let d=0;d<ship.hits.length;d++){
+if(!ship.hits[d]){
+all = false;
+break;
+}
+}
+if(all){
+ship.sunk = true;
+payload.r = 'kill';
+payload.ship = {
+type:ship.type,
+x:ship.x,
+y:ship.y,
+dir:ship.dir,
+size:ship.size
+};
+payload.halo = [];
+for(let d=0;d<ship.cells.length;d++){
+const c = ship.cells[d];
+board.marks[idxOf(n,c.x,c.y)] = 3;
+for(let dy=-1;dy<=1;dy++){
+for(let dx=-1;dx<=1;dx++){
+const nx = c.x+dx;
+const ny = c.y+dy;
+if(inB(n,nx,ny)){
+const ni = idxOf(n,nx,ny);
+if(board.marks[ni]===0){
+board.marks[ni] = 1;
+payload.halo.push([
+nx,
+ny
+]);
+}
+}
+}
+}
+}
+}else{
+payload.r = 'hit';
+}
+tickSmoke(board);
+payload.smoke = serializeSmoke(board);
+payload.over = fleetAliveCount(board)===0;
+payload.cs = csPublic(board);
+return payload;
+};
+const applyPayload = function(view,p){
+const n = view.n;
+if(p.r==='dup'){
+return;
+}
+const i = idxOf(n,p.x,p.y);
+if(p.r==='kill'){
+view.marks[i] = 3;
+view.sunk.push(clone(p.ship));
+for(let d=0;d<p.ship.size;d++){
+const cx = p.ship.dir===0?p.ship.x+d:p.ship.x;
+const cy = p.ship.dir===1?p.ship.y+d:p.ship.y;
+view.marks[idxOf(n,cx,cy)] = 3;
+}
+if(p.halo){
+for(let h=0;h<p.halo.length;h++){
+view.marks[idxOf(n,p.halo[h][0],p.halo[h][1])] = 1;
+}
+}
+}else if(p.r==='hit'){
+view.marks[i] = 2;
+}else if(p.r!=='aa'){
+view.marks[i] = 1;
+}
+if(p.extra){
+for(let e=0;e<p.extra.length;e++){
+view.marks[idxOf(n,p.extra[e][0],p.extra[e][1])] = 1;
+}
+}
+if(p.smoke){
+view.smoke = clone(p.smoke);
+}
+G.viewVer++;
+};
+const resolveSonar = function(board,x,y){
+let c = 0;
+for(let s=0;s<board.ships.length;s++){
+const ship = board.ships[s];
+if(ship.sunk){
+continue;
+}
+for(let d=0;d<ship.cells.length;d++){
+const cell = ship.cells[d];
+if(inZone({x:x,y:y},cell.x,cell.y)&&!ship.hits[d]){
+c++;
+}
+}
+}
+board.scans.push({
+x:x,
+y:y,
+c:c
+});
+return {
+kind:'sonar',
+x:x,
+y:y,
+c:c,
+cs:csPublic(board)
+};
+};
+const resolveStrike = function(board,x,y,dir){
+const cells = [];
+for(let k=0;k<5;k++){
+const cx = dir===0?x+k:x;
+const cy = dir===1?y+k:y;
+if(!inB(board.n,cx,cy)){
+break;
+}
+if(board.marks[idxOf(board.n,cx,cy)]!==0){
+continue;
+}
+cells.push(resolveShot(board,cx,cy));
+}
+return {
+kind:'strike',
+x:x,
+y:y,
+dir:dir,
+cells:cells,
+cs:csPublic(board)
+};
+};
+const densityMap = function(view,lengths,heat){
+const n = view.n;
+const map = new Float64Array(n*n);
+const marks = view.marks;
+const wounded = [];
+for(let i=0;i<marks.length;i++){
+if(marks[i]===2){
+wounded.push(i);
+}
+}
+const hasWounded = wounded.length>0;
+for(let li=0;li<lengths.length;li++){
+const len = lengths[li];
+for(let dir=0;dir<2;dir++){
+const maxX = dir===0?n-len:n-1;
+const maxY = dir===1?n-len:n-1;
+for(let y=0;y<=maxY;y++){
+for(let x=0;x<=maxX;x++){
+let ok = true;
+let hitsIn = 0;
+for(let d=0;d<len;d++){
+const cx = dir===0?x+d:x;
+const cy = dir===1?y+d:y;
+const m = marks[idxOf(n,cx,cy)];
+if(m===1||m===3){
+ok = false;
+break;
+}
+if(m===2){
+hitsIn++;
+}
+}
+if(!ok){
+continue;
+}
+if(hasWounded&&hitsIn===0){
+continue;
+}
+let w = 1;
+if(hasWounded){
+w = 8+hitsIn*hitsIn*14;
+}
+for(let d=0;d<len;d++){
+const cx = dir===0?x+d:x;
+const cy = dir===1?y+d:y;
+const i = idxOf(n,cx,cy);
+if(marks[i]===0){
+let cellW = w;
+if(heat&&heat[i]){
+cellW *= (1+heat[i]);
+}
+map[i] += cellW;
+}
+}
+}
+}
+}
+}
+return map;
+};
+const bestDensityCell = function(view,map){
+let best = -1;
+let bestV = -1;
+const ties = [];
+for(let i=0;i<map.length;i++){
+if(view.marks[i]!==0){
+continue;
+}
+if(map[i]>bestV+1e-9){
+bestV = map[i];
+best = i;
+ties.length = 0;
+ties.push(i);
+}else if(Math.abs(map[i]-bestV)<1e-9){
+ties.push(i);
+}
+}
+if(ties.length>1){
+return pick(ties);
+}
+return best;
+};
+const randomUnshot = function(view,parityOnly){
+const cells = [];
+for(let i=0;i<view.marks.length;i++){
+if(view.marks[i]!==0){
+continue;
+}
+if(parityOnly){
+const x = i%view.n;
+const y = Math.floor(i/view.n);
+if((x+y)%2!==0){
+continue;
+}
+}
+cells.push(i);
+}
+if(cells.length===0&&parityOnly){
+return randomUnshot(view,false);
+}
+if(cells.length===0){
+return -1;
+}
+return pick(cells);
+};
+const bestStrikeLine = function(view,map){
+const n = view.n;
+let best = null;
+let bestScore = -1;
+for(let dir=0;dir<2;dir++){
+for(let y=0;y<n;y++){
+for(let x=0;x<n;x++){
+let score = 0;
+let cnt = 0;
+for(let k=0;k<5;k++){
+const cx = dir===0?x+k:x;
+const cy = dir===1?y+k:y;
+if(!inB(n,cx,cy)){
+break;
+}
+cnt++;
+const i = idxOf(n,cx,cy);
+if(view.marks[i]===0){
+score += map[i];
+}
+}
+if(cnt===5&&score>bestScore){
+bestScore = score;
+best = {
+x:x,
+y:y,
+dir:dir,
+score:score
+};
+}
+}
+}
+}
+return best;
+};
+const normalizeHeat = function(arr){
+let mx = 0;
+for(let i=0;i<arr.length;i++){
+if(arr[i]>mx){
+mx = arr[i];
+}
+}
+const out = new Array(arr.length).fill(0);
+if(mx<=0){
+return out;
+}
+for(let i=0;i<arr.length;i++){
+out[i] = (arr[i]/mx)*1.6;
+}
+return out;
+};
+const createBot = function(level,modeDef){
+const bot = {
+level:level,
+n:modeDef.n,
+memory:{
+wounded:[],
+axis:null,
+parity:rndi(2),
+lastShot:-1,
+shotHeat:new Array(modeDef.n*modeDef.n).fill(0),
+opened:0,
+knownPlayerShipCells:[],
+scannedZones:[]
+},
+place:function(board){
+const md = modeDef;
+let weightFn = null;
+if(level===2){
+weightFn = function(n,x,y,size){
+const edge = Math.min(x,y,n-1-x,n-1-y);
+return edge<=1?0.85:0.45;
+};
+}
+if(level===4){
+const pk = md.n===12?'n12':'n10';
+const heat = normalizeHeat(patterns[pk].shot);
+weightFn = function(n,x,y,size){
+const i = idxOf(n,x,y);
+return 1/(1+heat[i]*2.2);
+};
+}
+autoPlace(board,md.fleet,weightFn);
+rebuildGrid(board);
+if(md.mines>0){
+let spots = [];
+if(level===4){
+const pk = md.n===12?'n12':'n10';
+const heat = patterns[pk].shot;
+for(let y=0;y<board.n;y++){
+for(let x=0;x<board.n;x++){
+if(isWaterCell(board,x,y)){
+spots.push({
+i:idxOf(board.n,x,y),
+w:1+heat[idxOf(board.n,x,y)]*3
+});
+}
+}
+}
+spots.sort(function(a,b){
+return b.w-a.w;
+});
+}else{
+for(let y=0;y<board.n;y++){
+for(let x=0;x<board.n;x++){
+if(isWaterCell(board,x,y)){
+spots.push({
+i:idxOf(board.n,x,y),
+w:rnd()
+});
+}
+}
+}
+spots = shuffle(spots);
+}
+for(let m=0;m<md.mines&&m<spots.length;m++){
+board.mines.push(spots[m].i);
+}
+}
+if(md.aa>0){
+const anchors = [];
+for(let y=1;y<board.n-1;y++){
+for(let x=1;x<board.n-1;x++){
+if(!isWaterCell(board,x,y)){
+continue;
+}
+let cover = 0;
+for(let s=0;s<board.ships.length;s++){
+const ship = board.ships[s];
+for(let d=0;d<ship.cells.length;d++){
+if(inZone({x:x,y:y},ship.cells[d].x,ship.cells[d].y)){
+cover += ship.size;
+}
+}
+}
+anchors.push({
+x:x,
+y:y,
+w:cover+rnd()*0.5
+});
+}
+}
+anchors.sort(function(a,b){
+return b.w-a.w;
+});
+const used = [];
+for(let k=0;k<anchors.length&&board.aa.length<md.aa;k++){
+const a = anchors[k];
+let far = true;
+for(let u=0;u<used.length;u++){
+if(Math.abs(used[u].x-a.x)<=2&&Math.abs(used[u].y-a.y)<=2){
+far = false;
+break;
+}
+}
+if(!far){
+continue;
+}
+board.aa.push({
+x:a.x,
+y:a.y,
+charges:1
+});
+used.push(a);
+}
+}
+sanitizeSpecials(board);
+rebuildGrid(board);
+},
+noteResult:function(x,y,r){
+const i = idxOf(this.n,x,y);
+this.memory.lastShot = i;
+if(r==='hit'){
+this.memory.wounded.push(i);
+}else if(r==='kill'){
+this.memory.wounded = [];
+this.memory.axis = null;
+}
+},
+rememberSonarCells:function(cells){
+for(let k=0;k<cells.length;k++){
+const i = cells[k];
+if(this.memory.knownPlayerShipCells.indexOf(i)<0){
+this.memory.knownPlayerShipCells.push(i);
+}
+}
+},
+chooseShot:function(view){
+const n = this.n;
+this.memory.knownPlayerShipCells = this.memory.knownPlayerShipCells.filter(function(i){
+return view.marks[i]===0;
+});
+if(this.memory.knownPlayerShipCells.length>0){
+return this.memory.knownPlayerShipCells.shift();
+}
+if(level===1){
+return randomUnshot(view,false);
+}
+if(level===2){
+const w = this.memory.wounded.filter(function(i){
+return view.marks[i]===2;
+});
+this.memory.wounded = w;
+if(w.length>0){
+if(w.length>=2){
+const x0 = w[0]%n;
+const y0 = Math.floor(w[0]/n);
+const x1 = w[1]%n;
+const y1 = Math.floor(w[1]/n);
+const horiz = y0===y1;
+const sorted = w.slice().sort(function(a,b){
+return a-b;
+});
+const ends = [];
+if(horiz){
+const minX = sorted[0]%n;
+const maxX = sorted[sorted.length-1]%n;
+ends.push([
+minX-1,
+y0
+]);
+ends.push([
+maxX+1,
+y0
+]);
+}else{
+const minY = Math.floor(sorted[0]/n);
+const maxY = Math.floor(sorted[sorted.length-1]/n);
+ends.push([
+x0,
+minY-1
+]);
+ends.push([
+x0,
+maxY+1
+]);
+}
+const valid = ends.filter(function(e){
+return inB(n,e[0],e[1])&&view.marks[idxOf(n,e[0],e[1])]===0;
+});
+if(valid.length>0){
+const e = pick(valid);
+return idxOf(n,e[0],e[1]);
+}
+}
+const cand = [];
+for(let k=0;k<w.length;k++){
+const x = w[k]%n;
+const y = Math.floor(w[k]/n);
+const dirs = [
+[1,0],
+[-1,0],
+[0,1],
+[0,-1]
+];
+for(let d=0;d<dirs.length;d++){
+const nx = x+dirs[d][0];
+const ny = y+dirs[d][1];
+if(inB(n,nx,ny)&&view.marks[idxOf(n,nx,ny)]===0){
+cand.push(idxOf(n,nx,ny));
+}
+}
+}
+if(cand.length>0){
+return pick(cand);
+}
+}
+const lengths = viewAliveLengths(view,modeDef.fleet);
+let minLen = 99;
+for(let i=0;i<lengths.length;i++){
+if(lengths[i]<minLen){
+minLen = lengths[i];
+}
+}
+return randomUnshot(view,minLen>=2);
+}
+const lengths = viewAliveLengths(view,modeDef.fleet);
+let heat = null;
+if(level===4){
+const pk = n===12?'n12':'n10';
+heat = normalizeHeat(patterns[pk].place);
+if(this.memory.opened<4&&patterns[pk].games>=2){
+let best = -1;
+let bestV = -1;
+for(let i=0;i<view.marks.length;i++){
+if(view.marks[i]===0&&heat[i]>bestV){
+bestV = heat[i];
+best = i;
+}
+}
+this.memory.opened++;
+if(best>=0&&bestV>0.2){
+return best;
+}
+}
+}
+const map = densityMap(view,lengths,heat);
+const cell = bestDensityCell(view,map);
+if(cell<0){
+return randomUnshot(view,false);
+}
+return cell;
+},
+planAbility:function(view,ownBoard,charges){
+if(level!==4||!modeDef.abilities||!ownBoard){
+return null;
+}
+const n = this.n;
+const lengths = viewAliveLengths(view,modeDef.fleet);
+const knownHeat = new Array(n*n).fill(0);
+for(let k=0;k<this.memory.knownPlayerShipCells.length;k++){
+const i = this.memory.knownPlayerShipCells[k];
+if(view.marks[i]===0){
+knownHeat[i] = 3;
+}
+}
+const map = densityMap(view,lengths,knownHeat);
+let repairTarget = null;
+let repairDeck = 0;
+let worst = 0;
+for(let s=0;s<ownBoard.ships.length;s++){
+const ship = ownBoard.ships[s];
+if(ship.sunk){
+continue;
+}
+let dmg = 0;
+let firstHit = -1;
+for(let d=0;d<ship.hits.length;d++){
+if(ship.hits[d]){
+dmg++;
+if(firstHit<0){
+firstHit = d;
+}
+}
+}
+if(dmg>0&&dmg<ship.size&&dmg>worst){
+worst = dmg;
+repairTarget = ship;
+repairDeck = firstHit;
+}
+}
+if(charges.repair>0&&repairTarget&&worst>=2){
+return {
+kind:'repair',
+shipId:repairTarget.id,
+deck:repairDeck
+};
+}
+if(charges.smoke>0){
+const pubView = {
+n:ownBoard.n,
+marks:ownBoard.marks,
+sunk:[],
+smoke:[],
+scans:[]
+};
+const ownLengths = aliveLengths(ownBoard);
+const predMap = densityMap(pubView,ownLengths,null);
+let predMax = 0;
+for(let i=0;i<predMap.length;i++){
+if(predMap[i]>predMax){
+predMax = predMap[i];
+}
+}
+let bestSmoke = null;
+let bestScore = 0;
+for(let y=1;y<n-1;y++){
+for(let x=1;x<n-1;x++){
+let covered = false;
+for(let z=0;z<ownBoard.smoke.length;z++){
+if(inZone(ownBoard.smoke[z],x,y)){
+covered = true;
+break;
+}
+}
+if(covered){
+continue;
+}
+let deckScore = 0;
+for(let s=0;s<ownBoard.ships.length;s++){
+const ship = ownBoard.ships[s];
+if(ship.sunk){
+continue;
+}
+for(let d=0;d<ship.cells.length;d++){
+const cell = ship.cells[d];
+if(inZone({x:x,y:y},cell.x,cell.y)){
+if(ship.hits[d]){
+deckScore += ship.size*0.5;
+}else{
+deckScore += ship.size;
+}
+}
+}
+}
+if(deckScore<=0){
+continue;
+}
+let predScore = 0;
+for(let dy=-1;dy<=1;dy++){
+for(let dx=-1;dx<=1;dx++){
+const i = idxOf(n,x+dx,y+dy);
+if(ownBoard.marks[i]===0&&predMax>0){
+predScore += (predMap[i]/predMax)*2;
+}
+}
+}
+const score = deckScore*2+predScore;
+if(score>bestScore){
+bestScore = score;
+bestSmoke = {
+x:x,
+y:y
+};
+}
+}
+}
+if(bestSmoke){
+return {
+kind:'smoke',
+x:bestSmoke.x,
+y:bestSmoke.y
+};
+}
+}
+if(charges.strike>0){
+let total = 0;
+for(let i=0;i<map.length;i++){
+total += map[i];
+}
+const line = bestStrikeLine(view,map);
+if(line){
+let woundedInLine = 0;
+let unshot = 0;
+for(let k=0;k<5;k++){
+const cx = line.dir===0?line.x+k:line.x;
+const cy = line.dir===1?line.y+k:line.y;
+if(!inB(n,cx,cy)){
+break;
+}
+const i = idxOf(n,cx,cy);
+if(view.marks[i]===2){
+woundedInLine++;
+}
+if(view.marks[i]===0){
+unshot++;
+}
+}
+if(unshot>0&&(woundedInLine>=2||(total>0&&line.score/total>0.16))){
+return {
+kind:'strike',
+x:line.x,
+y:line.y,
+dir:line.dir
+};
+}
+}
+}
+if(charges.sonar>0&&this.memory.wounded.length===0&&this.memory.knownPlayerShipCells.length===0){
+let best = null;
+let bestC = -1;
+for(let y=1;y<n-1;y++){
+for(let x=1;x<n-1;x++){
+if(this.memory.scannedZones.indexOf(x+','+y)>=0){
+continue;
+}
+let s = 0;
+let unshot = 0;
+for(let dy=-1;dy<=1;dy++){
+for(let dx=-1;dx<=1;dx++){
+const i = idxOf(n,x+dx,y+dy);
+if(view.marks[i]===0){
+s += map[i];
+unshot++;
+}
+}
+}
+if(unshot>=4&&s>bestC){
+bestC = s;
+best = {
+x:x,
+y:y
+};
+}
+}
+}
+if(best&&bestC>0){
+return {
+kind:'sonar',
+x:best.x,
+y:best.y
+};
+}
+}
+if(charges.repair>0&&repairTarget&&worst>=1){
+return {
+kind:'repair',
+shipId:repairTarget.id,
+deck:repairDeck
+};
+}
+return null;
+}
+};
+return bot;
+};
+const setScreen = function(name){
+G.screen = name;
+$$('.screen').forEach(function(s){
+s.classList.remove('active');
+});
+const el = $('screen-'+name);
+if(el){
+el.classList.add('active');
+}
+window.scrollTo({
+top:0,
+behavior:'smooth'
+});
+};
+const toast = function(text,kind){
+const box = $('toasts');
+const t = document.createElement('div');
+t.className = 'toast'+(kind?' '+kind:'');
+t.innerHTML = text;
+box.appendChild(t);
+setTimeout(function(){
+t.classList.add('out');
+setTimeout(function(){
+t.remove();
+},350);
+},3600);
+};
+const openModal = function(opts){
+const root = $('modal-root');
+const ov = document.createElement('div');
+ov.className = 'modal-overlay';
+const box = document.createElement('div');
+box.className = 'modal-box';
+const title = document.createElement('div');
+title.className = 'modal-title';
+title.textContent = opts.title||'';
+box.appendChild(title);
+const body = document.createElement('div');
+body.className = 'modal-body';
+if(typeof opts.body==='string'){
+body.innerHTML = opts.body;
+}else if(opts.body){
+body.appendChild(opts.body);
+}
+box.appendChild(body);
+const btnRow = document.createElement('div');
+btnRow.className = 'modal-buttons';
+const close = function(){
+ov.remove();
+const ix = G.modalStack.indexOf(close);
+if(ix>=0){
+G.modalStack.splice(ix,1);
+}
+};
+(opts.buttons||[]).forEach(function(b){
+const btn = document.createElement('button');
+btn.className = 'btn'+(b.cls?' '+b.cls:'');
+btn.textContent = b.label;
+btn.addEventListener('click',function(){
+AudioSys.click();
+if(b.fn){
+b.fn(close);
+}else{
+close();
+}
+});
+btnRow.appendChild(btn);
+});
+box.appendChild(btnRow);
+ov.appendChild(box);
+if(!opts.locked){
+ov.addEventListener('click',function(e){
+if(e.target===ov){
+close();
+}
+});
+}
+root.appendChild(ov);
+G.modalStack.push(close);
+return {
+close:close,
+body:body,
+box:box
+};
+};
+const confirmModal = function(title,text,onYes){
+openModal({
+title:title,
+body:'<div>'+esc(text)+'</div>',
+buttons:[
+{
+label:'Отмена',
+cls:'ghost'
+},
+{
+label:'Подтвердить',
+cls:'danger',
+fn:function(close){
+close();
+onYes();
+}
+}
+]
+});
+};
+const showSignal = function(ico,text){
+const b = $('signalBanner');
+b.textContent = ico+' '+text;
+b.classList.add('show');
+clearTimeout(b._tm);
+b._tm = setTimeout(function(){
+b.classList.remove('show');
+},2400);
+};
+const rankOf = function(rating){
+let cur = RANKS[0];
+let next = null;
+for(let i=0;i<RANKS.length;i++){
+if(rating>=RANKS[i].r){
+cur = RANKS[i];
+next = RANKS[i+1]||null;
+}
+}
+return {
+cur:cur,
+next:next
+};
+};
+const award = function(id){
+if(achState[id]){
+return;
+}
+achState[id] = Date.now();
+saveJSON('sb_ach',achState);
+const def = ACH_LIST.find(function(a){
+return a.id===id;
+});
+if(def){
+toast(def.ico+' <b>Достижение:</b> '+esc(def.name),'ach');
+AudioSys.win();
+if(G.match){
+G.match.newAch.push(def.name);
+}
+}
+updateTopbar();
+};
+const updateTopbar = function(){
+$('tbName').textContent = profile.name;
+$('tbRating').textContent = stats.rating;
+const rk = rankOf(stats.rating);
+$('tbRank').textContent = rk.cur.name;
+$('tbRankIco').textContent = '★'.repeat(Math.max(1,Math.min(3,Math.ceil(rk.cur.stars/3))))||'★';
+$('tbSound').textContent = settings.muted?'🔇':'🔊';
+};
+const fitCanvas = function(c){
+const r = c.getBoundingClientRect();
+if(r.width<10){
+return false;
+}
+const d = Math.min(2,window.devicePixelRatio||1);
+const w = Math.round(r.width*d);
+if(c.width!==w||c.height!==w){
+c.width = w;
+c.height = w;
+}
+return true;
+};
+const metrics = function(canvas,n){
+const w = canvas.width;
+const pad = w*0.075;
+const cell = (w-pad*1.35)/n;
+return {
+w:w,
+pad:pad,
+ox:pad,
+oy:pad,
+cell:cell,
+n:n
+};
+};
+const pointerCell = function(canvas,n,e){
+const r = canvas.getBoundingClientRect();
+if(r.width<10){
+return null;
+}
+const scale = canvas.width/r.width;
+const px = (e.clientX-r.left)*scale;
+const py = (e.clientY-r.top)*scale;
+const m = metrics(canvas,n);
+const x = Math.floor((px-m.ox)/m.cell);
+const y = Math.floor((py-m.oy)/m.cell);
+if(!inB(n,x,y)){
+return null;
+}
+return {
+x:x,
+y:y
+};
+};
+const drawWater = function(ctx,m,t){
+const th = theme();
+const grad = ctx.createLinearGradient(0,0,m.w,m.w);
+grad.addColorStop(0,th.water0);
+grad.addColorStop(1,th.water1);
+ctx.fillStyle = grad;
+ctx.fillRect(0,0,m.w,m.w);
+if(th.paper){
+ctx.strokeStyle = 'rgba(122,92,51,0.12)';
+ctx.lineWidth = 1;
+for(let i=0;i<26;i++){
+const y = hash2(i,7)*m.w;
+ctx.beginPath();
+ctx.moveTo(0,y);
+ctx.bezierCurveTo(m.w*0.3,y+hash2(i,3)*14-7,m.w*0.7,y-hash2(i,5)*14-7,m.w,y+hash2(i,9)*10-5);
+ctx.stroke();
+}
+const cx = m.w*0.88;
+const cy = m.w*0.1;
+const r = m.w*0.055;
+ctx.strokeStyle = 'rgba(91,66,38,0.5)';
+ctx.lineWidth = Math.max(1,m.w*0.002);
+ctx.beginPath();
+ctx.arc(cx,cy,r,0,Math.PI*2);
+ctx.stroke();
+ctx.beginPath();
+ctx.moveTo(cx,cy-r*1.3);
+ctx.lineTo(cx+r*0.25,cy);
+ctx.lineTo(cx,cy+r*1.3);
+ctx.lineTo(cx-r*0.25,cy);
+ctx.closePath();
+ctx.stroke();
+}else{
+ctx.strokeStyle = th.wave;
+ctx.lineWidth = Math.max(1,m.cell*0.06);
+for(let band=0;band<4;band++){
+ctx.beginPath();
+for(let x=0;x<=m.w;x+=6){
+const y = m.w*(0.15+band*0.22)+Math.sin(x*0.018+t*(0.8+band*0.25)+band*2.1)*m.cell*0.35;
+if(x===0){
+ctx.moveTo(x,y);
+}else{
+ctx.lineTo(x,y);
+}
+}
+ctx.stroke();
+}
+for(let k=0;k<34;k++){
+const gx = hash2(k,1)*m.w;
+const gy = hash2(k,2)*m.w;
+const a = 0.5+0.5*Math.sin(t*2+k*1.7);
+if(a>0.72){
+ctx.globalAlpha = (a-0.72)*2.2;
+ctx.fillStyle = th.paper?'rgba(91,66,38,0.4)':'rgba(255,255,255,0.5)';
+ctx.fillRect(gx,gy,Math.max(1,m.cell*0.08),Math.max(1,m.cell*0.03));
+ctx.globalAlpha = 1;
+}
+}
+}
+if(th.snow){
+ctx.fillStyle = 'rgba(230,246,255,0.16)';
+for(let f=0;f<6;f++){
+const fx = ((hash2(f,11)*1.4+t*0.008*(0.4+hash2(f,13)))%1.2-0.1)*m.w;
+const fy = hash2(f,17)*m.w;
+const fr = m.cell*(0.5+hash2(f,19)*0.8);
+ctx.beginPath();
+ctx.moveTo(fx,fy-fr*0.4);
+ctx.lineTo(fx+fr,fy-fr*0.15);
+ctx.lineTo(fx+fr*0.8,fy+fr*0.4);
+ctx.lineTo(fx-fr*0.3,fy+fr*0.5);
+ctx.lineTo(fx-fr,fy);
+ctx.closePath();
+ctx.fill();
+}
+}
+if(th.sweep){
+const cx = m.ox+m.cell*m.n/2;
+const cy = m.oy+m.cell*m.n/2;
+const ang = G.anim.sweep;
+const R = m.cell*m.n*0.75;
+if(ctx.createConicGradient){
+const cg = ctx.createConicGradient(ang,cx,cy);
+cg.addColorStop(0,'rgba(70,255,160,0.16)');
+cg.addColorStop(0.12,'rgba(70,255,160,0)');
+cg.addColorStop(1,'rgba(70,255,160,0)');
+ctx.fillStyle = cg;
+ctx.fillRect(m.ox,m.oy,m.cell*m.n,m.cell*m.n);
+}else{
+ctx.strokeStyle = 'rgba(70,255,160,0.35)';
+ctx.lineWidth = 2;
+ctx.beginPath();
+ctx.moveTo(cx,cy);
+ctx.lineTo(cx+Math.cos(ang)*R,cy+Math.sin(ang)*R);
+ctx.stroke();
+}
+}
+};
+const drawGrid = function(ctx,m){
+const th = theme();
+const n = m.n;
+ctx.strokeStyle = th.grid;
+ctx.lineWidth = 1;
+for(let i=0;i<=n;i++){
+ctx.beginPath();
+ctx.moveTo(m.ox+i*m.cell,m.oy);
+ctx.lineTo(m.ox+i*m.cell,m.oy+n*m.cell);
+ctx.stroke();
+ctx.beginPath();
+ctx.moveTo(m.ox,m.oy+i*m.cell);
+ctx.lineTo(m.ox+n*m.cell,m.oy+i*m.cell);
+ctx.stroke();
+}
+ctx.strokeStyle = th.gridBold;
+ctx.lineWidth = Math.max(1.5,m.cell*0.04);
+ctx.strokeRect(m.ox,m.oy,n*m.cell,n*m.cell);
+ctx.fillStyle = th.label;
+ctx.font = '700 '+Math.round(m.cell*0.34)+'px '+'Consolas,monospace';
+ctx.textAlign = 'center';
+ctx.textBaseline = 'middle';
+for(let i=0;i<n;i++){
+ctx.fillText(LETTERS[i],m.ox+(i+0.5)*m.cell,m.oy*0.5);
+ctx.fillText(String(i+1),m.ox*0.45,m.oy+(i+0.5)*m.cell);
+}
+};
+const drawTurret = function(ctx,x,y,r,angle,barrels,colLine,colTop){
+ctx.save();
+ctx.translate(x,y);
+ctx.rotate(angle);
+ctx.fillStyle = colTop;
+ctx.beginPath();
+ctx.arc(0,0,r,0,Math.PI*2);
+ctx.fill();
+ctx.strokeStyle = colLine;
+ctx.lineWidth = Math.max(1,r*0.16);
+ctx.stroke();
+ctx.fillStyle = colLine;
+for(let b=0;b<barrels;b++){
+const off = (b-(barrels-1)/2)*r*0.5;
+ctx.fillRect(0,off-r*0.11,r*1.7,r*0.22);
+}
+ctx.restore();
+};
+const drawBridge = function(ctx,x,y,w,h,colTop,colLine,winCol){
+ctx.fillStyle = colTop;
+ctx.fillRect(x-w/2,y-h/2,w,h);
+ctx.strokeStyle = colLine;
+ctx.lineWidth = Math.max(1,h*0.1);
+ctx.strokeRect(x-w/2,y-h/2,w,h);
+ctx.fillStyle = winCol;
+const wn = Math.max(2,Math.floor(w/(h*0.4)));
+for(let i=0;i<wn;i++){
+ctx.fillRect(x-w/2+w*0.12+i*(w*0.76/wn),y-h*0.18,w*0.4/wn,h*0.16);
+}
+};
+const drawFunnel = function(ctx,x,y,w,h,colLine,colTop){
+ctx.fillStyle = colLine;
+ctx.fillRect(x-w/2,y-h/2,w,h);
+ctx.fillStyle = colTop;
+ctx.fillRect(x-w/2,y-h/2,w,h*0.25);
+};
+const drawHullPath = function(ctx,L,W,bowLen){
+const r = W*0.32;
+ctx.beginPath();
+ctx.moveTo(-L/2+r,-W/2);
+ctx.lineTo(L/2-bowLen,-W/2);
+ctx.quadraticCurveTo(L/2,-W/2*0.25,L/2,0);
+ctx.quadraticCurveTo(L/2,W/2*0.25,L/2-bowLen,W/2);
+ctx.lineTo(-L/2+r,W/2);
+ctx.quadraticCurveTo(-L/2,W/2,-L/2,W/2-r);
+ctx.lineTo(-L/2,-W/2+r);
+ctx.quadraticCurveTo(-L/2,-W/2,-L/2+r,-W/2);
+ctx.closePath();
+};
+const drawShipBody = function(ctx,type,L,W,th,damaged){
+const hull = damaged?th.line:th.hull;
+const deck = damaged?th.hull:th.deck;
+const top = damaged?th.deck:th.top;
+const line = th.line;
+const bowLen = L*0.16;
+if(type==='carrier'){
+ctx.fillStyle = hull;
+drawHullPath(ctx,L,W*1.05,bowLen*0.7);
+ctx.fill();
+ctx.strokeStyle = line;
+ctx.lineWidth = Math.max(1,W*0.06);
+ctx.stroke();
+ctx.fillStyle = deck;
+ctx.fillRect(-L/2+L*0.03,-W*0.44,L*0.94,W*0.88);
+ctx.strokeStyle = line;
+ctx.strokeRect(-L/2+L*0.03,-W*0.44,L*0.94,W*0.88);
+ctx.strokeStyle = top;
+ctx.lineWidth = Math.max(1,W*0.05);
+ctx.setLineDash([
+L*0.05,
+L*0.04
+]);
+ctx.beginPath();
+ctx.moveTo(-L/2+L*0.08,0);
+ctx.lineTo(L/2-L*0.08,0);
+ctx.stroke();
+ctx.setLineDash([]);
+for(let s=0;s<4;s++){
+ctx.beginPath();
+ctx.moveTo(L/2-L*0.1-s*L*0.035,-W*0.3);
+ctx.lineTo(L/2-L*0.1-s*L*0.035,W*0.3);
+ctx.stroke();
+}
+drawBridge(ctx,-L*0.12,-W*0.3,L*0.1,W*0.26,top,line,th.accent2);
+ctx.fillStyle = top;
+for(let p=0;p<2;p++){
+const px = -L*0.3+p*L*0.16;
+const py = W*0.22;
+ctx.beginPath();
+ctx.moveTo(px+L*0.035,py);
+ctx.lineTo(px-L*0.025,py-W*0.09);
+ctx.lineTo(px-L*0.025,py+W*0.09);
+ctx.closePath();
+ctx.fill();
+}
+return;
+}
+if(type==='submarine'){
+ctx.fillStyle = hull;
+ctx.beginPath();
+ctx.ellipse(0,0,L/2,W*0.34,0,0,Math.PI*2);
+ctx.fill();
+ctx.strokeStyle = line;
+ctx.lineWidth = Math.max(1,W*0.06);
+ctx.stroke();
+ctx.fillStyle = deck;
+ctx.beginPath();
+ctx.ellipse(0,0,L*0.42,W*0.2,0,0,Math.PI*2);
+ctx.fill();
+ctx.fillStyle = top;
+ctx.fillRect(-L*0.06,-W*0.3,L*0.14,W*0.3);
+ctx.strokeStyle = line;
+ctx.strokeRect(-L*0.06,-W*0.3,L*0.14,W*0.3);
+ctx.beginPath();
+ctx.moveTo(L*0.01,-W*0.3);
+ctx.lineTo(L*0.01,-W*0.48);
+ctx.stroke();
+ctx.fillStyle = line;
+ctx.fillRect(-L/2,-W*0.1,L*0.05,W*0.2);
+return;
+}
+drawHullPath(ctx,L,W,bowLen);
+ctx.fillStyle = hull;
+ctx.fill();
+ctx.strokeStyle = line;
+ctx.lineWidth = Math.max(1,W*0.06);
+ctx.stroke();
+ctx.save();
+ctx.scale(0.9,0.72);
+drawHullPath(ctx,L,W,bowLen);
+ctx.fillStyle = deck;
+ctx.fill();
+ctx.restore();
+ctx.strokeStyle = line;
+ctx.lineWidth = Math.max(1,W*0.03);
+for(let p=1;p<5;p++){
+const px = -L/2+L*p/5;
+ctx.beginPath();
+ctx.moveTo(px,-W*0.3);
+ctx.lineTo(px,W*0.3);
+ctx.stroke();
+}
+if(type==='patrol'){
+drawBridge(ctx,-L*0.05,0,L*0.4,W*0.5,top,line,th.accent2);
+drawTurret(ctx,L*0.26,0,W*0.14,0,1,line,top);
+}else if(type==='torpedo'){
+drawBridge(ctx,-L*0.22,0,L*0.22,W*0.44,top,line,th.accent2);
+ctx.fillStyle = line;
+ctx.save();
+ctx.translate(L*0.12,0);
+ctx.rotate(-0.12);
+ctx.fillRect(-L*0.16,-W*0.16,L*0.34,W*0.12);
+ctx.fillRect(-L*0.16,W*0.05,L*0.34,W*0.12);
+ctx.restore();
+drawTurret(ctx,L*0.36,0,W*0.11,0,1,line,top);
+}else if(type==='destroyer'){
+drawTurret(ctx,L*0.3,0,W*0.15,0,2,line,top);
+drawBridge(ctx,-L*0.02,0,L*0.24,W*0.5,top,line,th.accent2);
+drawFunnel(ctx,-L*0.2,0,L*0.08,W*0.34,line,top);
+drawTurret(ctx,-L*0.36,0,W*0.13,Math.PI,2,line,top);
+}else if(type==='missile'){
+drawBridge(ctx,-L*0.24,0,L*0.22,W*0.46,top,line,th.accent2);
+ctx.save();
+ctx.translate(L*0.1,0);
+ctx.rotate(-0.5);
+ctx.fillStyle = line;
+for(let b=0;b<2;b++){
+ctx.fillRect(-L*0.14,-W*0.22+b*W*0.24,L*0.3,W*0.16);
+ctx.fillStyle = top;
+ctx.fillRect(L*0.1,-W*0.22+b*W*0.24,L*0.06,W*0.16);
+ctx.fillStyle = line;
+}
+ctx.restore();
+drawTurret(ctx,L*0.38,0,W*0.1,0,1,line,top);
+}else if(type==='cruiser'){
+drawTurret(ctx,L*0.32,0,W*0.16,0,3,line,top);
+drawBridge(ctx,L*0.05,0,L*0.2,W*0.54,top,line,th.accent2);
+drawFunnel(ctx,-L*0.14,0,L*0.08,W*0.36,line,top);
+drawTurret(ctx,-L*0.32,0,W*0.15,Math.PI,3,line,top);
+ctx.strokeStyle = line;
+ctx.beginPath();
+ctx.moveTo(L*0.05,-W*0.27);
+ctx.lineTo(L*0.05,-W*0.62);
+ctx.stroke();
+}else if(type==='battleship'){
+drawTurret(ctx,L*0.34,0,W*0.18,0,3,line,top);
+drawTurret(ctx,L*0.14,0,W*0.17,0,3,line,top);
+drawBridge(ctx,-L*0.06,0,L*0.18,W*0.58,top,line,th.accent2);
+drawFunnel(ctx,-L*0.22,0,L*0.09,W*0.4,line,top);
+drawTurret(ctx,-L*0.38,0,W*0.18,Math.PI,3,line,top);
+ctx.strokeStyle = line;
+ctx.lineWidth = Math.max(1,W*0.04);
+ctx.beginPath();
+ctx.moveTo(-L*0.06,-W*0.29);
+ctx.lineTo(-L*0.06,-W*0.72);
+ctx.stroke();
+ctx.beginPath();
+ctx.moveTo(-L*0.11,-W*0.6);
+ctx.lineTo(-L*0.01,-W*0.6);
+ctx.stroke();
+}
+};
+const drawShipAt = function(ctx,m,ship,th,opts){
+const size = ship.size;
+const cx = ship.dir===0?ship.x+(size-1)/2:ship.x;
+const cy = ship.dir===1?ship.y+(size-1)/2:ship.y;
+const c = cellCenter(m,cx,cy);
+const L = size*m.cell*0.92;
+const W = m.cell*0.62;
+ctx.save();
+ctx.translate(c.x,c.y);
+if(ship.dir===1){
+ctx.rotate(Math.PI/2);
+}
+if(opts.ghost){
+ctx.globalAlpha = 0.65;
+}
+if(opts.wreck){
+ctx.globalAlpha = 0.8;
+}
+if(!opts.wreck&&!opts.ghost&&th.key!=='parchment'){
+ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+ctx.lineWidth = Math.max(1,W*0.1);
+const wake = Math.sin(G.anim.t*3+ship.x)*0.1;
+ctx.beginPath();
+ctx.moveTo(-L/2,-W*0.2);
+ctx.lineTo(-L/2-m.cell*(0.5+wake),-W*0.45);
+ctx.stroke();
+ctx.beginPath();
+ctx.moveTo(-L/2,W*0.2);
+ctx.lineTo(-L/2-m.cell*(0.5-wake),W*0.45);
+ctx.stroke();
+}
+drawShipBody(ctx,ship.type,L,W,th,opts.wreck);
+if(ship.hits){
+for(let d=0;d<size;d++){
+if(ship.hits[d]){
+const dx = -L/2+L*(d+0.5)/size;
+ctx.fillStyle = 'rgba(20,12,8,0.75)';
+ctx.beginPath();
+ctx.arc(dx,0,W*0.3,0,Math.PI*2);
+ctx.fill();
+ctx.strokeStyle = th.hit;
+ctx.lineWidth = Math.max(1,W*0.07);
+ctx.beginPath();
+ctx.moveTo(dx-W*0.2,-W*0.2);
+ctx.lineTo(dx+W*0.2,W*0.2);
+ctx.moveTo(dx+W*0.2,-W*0.2);
+ctx.lineTo(dx-W*0.2,W*0.2);
+ctx.stroke();
+}
+}
+}
+if(opts.wreck){
+ctx.strokeStyle = th.danger;
+ctx.lineWidth = Math.max(1.5,W*0.08);
+ctx.globalAlpha = 0.85;
+drawHullPath(ctx,L,W,L*0.16);
+ctx.stroke();
+}
+if(opts.tint){
+ctx.globalAlpha = 0.4;
+ctx.fillStyle = opts.tint;
+drawHullPath(ctx,L,W,L*0.16);
+ctx.fill();
+}
+ctx.restore();
+ctx.globalAlpha = 1;
+};
+const pendingKey = function(side,x,y){
+return side+':'+x+':'+y;
+};
+const isPending = function(side,x,y){
+const k = pendingKey(side,x,y);
+const t = G.pendingMarks.get(k);
+if(t===undefined){
+return false;
+}
+if(nowMs()>t){
+G.pendingMarks.delete(k);
+return false;
+}
+return true;
+};
+const drawMarks = function(ctx,m,marks,side,n){
+const th = theme();
+for(let y=0;y<n;y++){
+for(let x=0;x<n;x++){
+const i = idxOf(n,x,y);
+const v = marks[i];
+if(v===0){
+continue;
+}
+if(isPending(side,x,y)){
+continue;
+}
+const c = cellCenter(m,x,y);
+if(v===1){
+ctx.fillStyle = th.miss;
+ctx.globalAlpha = 0.75;
+ctx.beginPath();
+ctx.arc(c.x,c.y,m.cell*0.09,0,Math.PI*2);
+ctx.fill();
+ctx.globalAlpha = 0.3;
+ctx.strokeStyle = th.miss;
+ctx.lineWidth = 1;
+ctx.beginPath();
+ctx.arc(c.x,c.y,m.cell*0.22,0,Math.PI*2);
+ctx.stroke();
+ctx.globalAlpha = 1;
+}else if(v===2){
+ctx.fillStyle = 'rgba(30,14,8,0.5)';
+ctx.fillRect(m.ox+x*m.cell+1,m.oy+y*m.cell+1,m.cell-2,m.cell-2);
+ctx.strokeStyle = th.hit;
+ctx.lineWidth = Math.max(2,m.cell*0.09);
+ctx.beginPath();
+ctx.moveTo(c.x-m.cell*0.26,c.y-m.cell*0.26);
+ctx.lineTo(c.x+m.cell*0.26,c.y+m.cell*0.26);
+ctx.moveTo(c.x+m.cell*0.26,c.y-m.cell*0.26);
+ctx.lineTo(c.x-m.cell*0.26,c.y+m.cell*0.26);
+ctx.stroke();
+}else if(v===3){
+ctx.fillStyle = 'rgba(60,10,10,0.4)';
+ctx.fillRect(m.ox+x*m.cell+1,m.oy+y*m.cell+1,m.cell-2,m.cell-2);
+ctx.strokeStyle = th.danger;
+ctx.lineWidth = Math.max(2,m.cell*0.08);
+ctx.beginPath();
+ctx.moveTo(c.x-m.cell*0.28,c.y-m.cell*0.28);
+ctx.lineTo(c.x+m.cell*0.28,c.y+m.cell*0.28);
+ctx.moveTo(c.x+m.cell*0.28,c.y-m.cell*0.28);
+ctx.lineTo(c.x-m.cell*0.28,c.y+m.cell*0.28);
+ctx.stroke();
+}
+}
+}
+};
+const drawOverlays = function(ctx,m,data,side,showPrivate){
+const th = theme();
+const n = m.n;
+const smoke = data.smoke||[];
+for(let s=0;s<smoke.length;s++){
+const z = smoke[s];
+for(let dy=-1;dy<=1;dy++){
+for(let dx=-1;dx<=1;dx++){
+const x = z.x+dx;
+const y = z.y+dy;
+if(!inB(n,x,y)){
+continue;
+}
+const c = cellCenter(m,x,y);
+const wob = Math.sin(G.anim.t*1.6+x*1.3+y*0.9)*m.cell*0.06;
+ctx.globalAlpha = 0.4;
+ctx.fillStyle = 'rgba(160,165,175,0.85)';
+ctx.beginPath();
+ctx.arc(c.x+wob,c.y,m.cell*0.42,0,Math.PI*2);
+ctx.fill();
+ctx.globalAlpha = 1;
+}
+}
+const c0 = cellCenter(m,z.x,z.y);
+ctx.fillStyle = th.ink;
+ctx.font = '700 '+Math.round(m.cell*0.3)+'px Consolas,monospace';
+ctx.textAlign = 'center';
+ctx.textBaseline = 'middle';
+ctx.fillText('☁'+z.ttl,c0.x,c0.y);
+}
+const scans = data.scans||[];
+for(let s=0;s<scans.length;s++){
+const sc = scans[s];
+const x0 = m.ox+(sc.x-1)*m.cell;
+const y0 = m.oy+(sc.y-1)*m.cell;
+const w = m.cell*3;
+ctx.strokeStyle = th.accent2;
+ctx.lineWidth = Math.max(1.5,m.cell*0.05);
+const cl = m.cell*0.4;
+ctx.beginPath();
+ctx.moveTo(x0,y0+cl);
+ctx.lineTo(x0,y0);
+ctx.lineTo(x0+cl,y0);
+ctx.stroke();
+ctx.beginPath();
+ctx.moveTo(x0+w-cl,y0);
+ctx.lineTo(x0+w,y0);
+ctx.lineTo(x0+w,y0+cl);
+ctx.stroke();
+ctx.beginPath();
+ctx.moveTo(x0+w,y0+w-cl);
+ctx.lineTo(x0+w,y0+w);
+ctx.lineTo(x0+w-cl,y0+w);
+ctx.stroke();
+ctx.beginPath();
+ctx.moveTo(x0+cl,y0+w);
+ctx.lineTo(x0,y0+w);
+ctx.lineTo(x0,y0+w-cl);
+ctx.stroke();
+const c = cellCenter(m,sc.x,sc.y);
+ctx.fillStyle = th.accent2;
+ctx.font = '900 '+Math.round(m.cell*0.5)+'px Consolas,monospace';
+ctx.textAlign = 'center';
+ctx.textBaseline = 'middle';
+ctx.globalAlpha = 0.9;
+ctx.fillText(String(sc.c),c.x,c.y);
+ctx.globalAlpha = 1;
+}
+if(showPrivate){
+const mines = data.mines||[];
+for(let k=0;k<mines.length;k++){
+const i = mines[k];
+const x = i%n;
+const y = Math.floor(i/n);
+const c = cellCenter(m,x,y);
+ctx.fillStyle = th.line;
+ctx.beginPath();
+ctx.arc(c.x,c.y,m.cell*0.18,0,Math.PI*2);
+ctx.fill();
+ctx.strokeStyle = th.warn;
+ctx.lineWidth = Math.max(1.5,m.cell*0.05);
+for(let sp=0;sp<8;sp++){
+const a = sp*Math.PI/4+G.anim.t*0.4;
+ctx.beginPath();
+ctx.moveTo(c.x+Math.cos(a)*m.cell*0.18,c.y+Math.sin(a)*m.cell*0.18);
+ctx.lineTo(c.x+Math.cos(a)*m.cell*0.3,c.y+Math.sin(a)*m.cell*0.3);
+ctx.stroke();
+}
+}
+const aa = data.aa||[];
+for(let k=0;k<aa.length;k++){
+const z = aa[k];
+const c = cellCenter(m,z.x,z.y);
+ctx.strokeStyle = z.charges>0?th.good:th.dim;
+ctx.lineWidth = Math.max(1.5,m.cell*0.05);
+ctx.setLineDash([
+m.cell*0.2,
+m.cell*0.14
+]);
+ctx.beginPath();
+ctx.arc(c.x,c.y,m.cell*1.42,0,Math.PI*2);
+ctx.stroke();
+ctx.setLineDash([]);
+ctx.fillStyle = z.charges>0?th.good:th.dim;
+ctx.font = '700 '+Math.round(m.cell*0.34)+'px Consolas,monospace';
+ctx.textAlign = 'center';
+ctx.textBaseline = 'middle';
+ctx.fillText('ПВО',c.x,c.y-m.cell*1.1);
+}
+}
+};
+const drawHeat = function(ctx,m,map){
+let mx = 0;
+for(let i=0;i<map.length;i++){
+if(map[i]>mx){
+mx = map[i];
+}
+}
+if(mx<=0){
+return;
+}
+const th = theme();
+for(let i=0;i<map.length;i++){
+if(map[i]<=0){
+continue;
+}
+const x = i%m.n;
+const y = Math.floor(i/m.n);
+const a = map[i]/mx;
+ctx.globalAlpha = a*0.42;
+ctx.fillStyle = a>0.7?th.danger:th.warn;
+ctx.fillRect(m.ox+x*m.cell+1,m.oy+y*m.cell+1,m.cell-2,m.cell-2);
+ctx.globalAlpha = 1;
+}
+};
+const drawCrosshair = function(ctx,m,x,y,valid){
+const th = theme();
+const c = cellCenter(m,x,y);
+const r = m.cell*0.46;
+const a = G.anim.t*2.4;
+ctx.strokeStyle = valid?th.accent:th.danger;
+ctx.lineWidth = Math.max(1.5,m.cell*0.05);
+ctx.save();
+ctx.translate(c.x,c.y);
+ctx.rotate(a);
+for(let q=0;q<4;q++){
+ctx.rotate(Math.PI/2);
+ctx.beginPath();
+ctx.arc(0,0,r,-0.5,0.5);
+ctx.stroke();
+}
+ctx.restore();
+ctx.beginPath();
+ctx.moveTo(c.x-r*1.2,c.y);
+ctx.lineTo(c.x-r*0.5,c.y);
+ctx.moveTo(c.x+r*0.5,c.y);
+ctx.lineTo(c.x+r*1.2,c.y);
+ctx.moveTo(c.x,c.y-r*1.2);
+ctx.lineTo(c.x,c.y-r*0.5);
+ctx.moveTo(c.x,c.y+r*0.5);
+ctx.lineTo(c.x,c.y+r*1.2);
+ctx.stroke();
+ctx.fillStyle = valid?th.accent:th.danger;
+ctx.font = '700 '+Math.round(m.cell*0.3)+'px Consolas,monospace';
+ctx.textAlign = 'left';
+ctx.textBaseline = 'top';
+ctx.fillText(LETTERS[x]+'-'+(y+1),m.ox+2,m.oy+2);
+};
+const drawBoard = function(ctx,canvas,data,opts){
+const n = data.n;
+const m = metrics(canvas,n);
+const th = theme();
+ctx.setTransform(1,0,0,1,0,0);
+ctx.clearRect(0,0,canvas.width,canvas.height);
+let shx = 0;
+let shy = 0;
+if(G.shake>0.2&&opts.shake){
+shx = (rnd()-0.5)*G.shake;
+shy = (rnd()-0.5)*G.shake;
+}
+ctx.translate(shx,shy);
+drawWater(ctx,m,G.anim.t);
+drawGrid(ctx,m);
+if(opts.heat){
+drawHeat(ctx,m,opts.heat);
+}
+const isFull = !!data.ships;
+if(isFull){
+for(let s=0;s<data.ships.length;s++){
+const ship = data.ships[s];
+drawShipAt(ctx,m,ship,th,{
+wreck:ship.sunk
+});
+}
+}else{
+for(let s=0;s<data.sunk.length;s++){
+const sd = data.sunk[s];
+drawShipAt(ctx,m,{
+type:sd.type,
+x:sd.x,
+y:sd.y,
+dir:sd.dir,
+size:sd.size,
+hits:null
+},th,{
+wreck:true
+});
+}
+if(data.revealed&&data.full){
+for(let s=0;s<data.full.length;s++){
+const sd = data.full[s];
+const already = data.sunk.some(function(k){
+return k.x===sd.x&&k.y===sd.y;
+});
+if(!already){
+drawShipAt(ctx,m,{
+type:sd.type,
+x:sd.x,
+y:sd.y,
+dir:sd.dir,
+size:sd.size,
+hits:null
+},th,{
+ghost:true
+});
+}
+}
+}
+if(!data.revealed){
+ctx.fillStyle = th.fog;
+for(let y=0;y<n;y++){
+for(let x=0;x<n;x++){
+const i = idxOf(n,x,y);
+if(data.marks[i]===0){
+const flick = 0.8+0.2*Math.sin(G.anim.t*0.7+x*0.8+y*1.1);
+ctx.globalAlpha = flick;
+ctx.fillRect(m.ox+x*m.cell,m.oy+y*m.cell,m.cell,m.cell);
+}
+}
+}
+ctx.globalAlpha = 1;
+}
+}
+drawMarks(ctx,m,data.marks,opts.side,n);
+drawOverlays(ctx,m,data,opts.side,isFull||opts.private);
+if(opts.ghost){
+const gh = opts.ghost;
+drawShipAt(ctx,m,gh,th,{
+ghost:true,
+tint:gh.valid?th.good:th.danger
+});
+}
+if(opts.line){
+const ln = opts.line;
+ctx.globalAlpha = 0.4;
+ctx.fillStyle = th.warn;
+for(let k=0;k<5;k++){
+const x = ln.dir===0?ln.x+k:ln.x;
+const y = ln.dir===1?ln.y+k:ln.y;
+if(inB(n,x,y)){
+ctx.fillRect(m.ox+x*m.cell+1,m.oy+y*m.cell+1,m.cell-2,m.cell-2);
+}
+}
+ctx.globalAlpha = 1;
+}
+if(opts.zone){
+const z = opts.zone;
+ctx.globalAlpha = 0.3;
+ctx.fillStyle = th.accent2;
+for(let dy=-1;dy<=1;dy++){
+for(let dx=-1;dx<=1;dx++){
+const x = z.x+dx;
+const y = z.y+dy;
+if(inB(n,x,y)){
+ctx.fillRect(m.ox+x*m.cell+1,m.oy+y*m.cell+1,m.cell-2,m.cell-2);
+}
+}
+}
+ctx.globalAlpha = 1;
+}
+if(opts.cross){
+drawCrosshair(ctx,m,opts.cross.x,opts.cross.y,opts.cross.valid!==false);
+}
+drawParts(ctx,opts.side,m);
+ctx.setTransform(1,0,0,1,0,0);
+};
+const drawDockIcon = function(canvas,type){
+const d = Math.min(2,window.devicePixelRatio||1);
+canvas.width = Math.round(110*d);
+canvas.height = Math.round(34*d);
+const ctx = canvas.getContext('2d');
+const th = theme();
+ctx.clearRect(0,0,canvas.width,canvas.height);
+const size = SHIP_TYPES[type].size;
+const cell = Math.min(canvas.height*0.9,canvas.width/(size+0.6));
+const m = {
+ox:canvas.width/2-cell*size/2,
+oy:canvas.height/2-cell/2,
+cell:cell,
+n:size
+};
+drawShipAt(ctx,m,{
+type:type,
+x:0,
+y:0,
+dir:0,
+size:size,
+hits:null
+},th,{});
+};
+const drawMenuRadar = function(){
+const c = $('menuRadar');
+const ctx = c.getContext('2d');
+const w = c.width;
+const th = theme();
+ctx.clearRect(0,0,w,w);
+const cx = w/2;
+const cy = w/2;
+const R = w*0.46;
+ctx.fillStyle = th.water0;
+ctx.beginPath();
+ctx.arc(cx,cy,R,0,Math.PI*2);
+ctx.fill();
+ctx.strokeStyle = th.gridBold;
+ctx.lineWidth = 3;
+ctx.stroke();
+ctx.strokeStyle = th.grid;
+ctx.lineWidth = 1.5;
+for(let r=1;r<=3;r++){
+ctx.beginPath();
+ctx.arc(cx,cy,R*r/4,0,Math.PI*2);
+ctx.stroke();
+}
+ctx.beginPath();
+ctx.moveTo(cx-R,cy);
+ctx.lineTo(cx+R,cy);
+ctx.moveTo(cx,cy-R);
+ctx.lineTo(cx,cy+R);
+ctx.stroke();
+const ang = G.anim.sweep;
+if(ctx.createConicGradient){
+const cg = ctx.createConicGradient(ang,cx,cy);
+cg.addColorStop(0,th.accent+'55');
+cg.addColorStop(0.15,'rgba(0,0,0,0)');
+cg.addColorStop(1,'rgba(0,0,0,0)');
+ctx.fillStyle = cg;
+ctx.beginPath();
+ctx.arc(cx,cy,R,0,Math.PI*2);
+ctx.fill();
+}
+ctx.strokeStyle = th.accent;
+ctx.lineWidth = 3;
+ctx.beginPath();
+ctx.moveTo(cx,cy);
+ctx.lineTo(cx+Math.cos(ang)*R,cy+Math.sin(ang)*R);
+ctx.stroke();
+for(let b=0;b<5;b++){
+const ba = hash2(b,21)*Math.PI*2;
+const br = R*(0.25+hash2(b,22)*0.65);
+let diff = (ang-ba)%(Math.PI*2);
+if(diff<0){
+diff += Math.PI*2;
+}
+const glow = clamp(1-diff/2.4,0,1);
+if(glow>0.05){
+ctx.globalAlpha = glow;
+ctx.fillStyle = th.accent;
+ctx.beginPath();
+ctx.arc(cx+Math.cos(ba)*br,cy+Math.sin(ba)*br,5+glow*4,0,Math.PI*2);
+ctx.fill();
+ctx.globalAlpha = 1;
+}
+}
+};
+const bgParts = [];
+const drawBG = function(dt){
+const c = $('bgCanvas');
+const d = Math.min(1.5,window.devicePixelRatio||1);
+const W = Math.round(window.innerWidth*d);
+const H = Math.round(window.innerHeight*d);
+if(c.width!==W||c.height!==H){
+c.width = W;
+c.height = H;
+}
+const ctx = c.getContext('2d');
+const th = theme();
+const grad = ctx.createLinearGradient(0,0,0,H);
+grad.addColorStop(0,th.bg0);
+grad.addColorStop(1,th.bg1);
+ctx.fillStyle = grad;
+ctx.fillRect(0,0,W,H);
+const want = settings.quality==='low'?24:56;
+while(bgParts.length<want){
+bgParts.push({
+x:rnd()*W,
+y:rnd()*H,
+s:0.5+rnd()*2,
+v:6+rnd()*22,
+ph:rnd()*6
+});
+}
+if(bgParts.length>want){
+bgParts.length = want;
+}
+for(let i=0;i<bgParts.length;i++){
+const p = bgParts[i];
+if(th.snow){
+p.y += p.v*dt;
+p.x += Math.sin(G.anim.t+p.ph)*8*dt;
+}else{
+p.y -= p.v*dt*0.4;
+p.x += Math.sin(G.anim.t*0.5+p.ph)*6*dt;
+}
+if(p.y>H+10){
+p.y = -10;
+p.x = rnd()*W;
+}
+if(p.y<-10){
+p.y = H+10;
+p.x = rnd()*W;
+}
+const a = 0.12+0.1*Math.sin(G.anim.t+p.ph);
+ctx.globalAlpha = a;
+ctx.fillStyle = th.snow?'#e8f6ff':th.accent;
+ctx.beginPath();
+ctx.arc(p.x,p.y,p.s*d,0,Math.PI*2);
+ctx.fill();
+}
+ctx.globalAlpha = 1;
+};
+const log = function(text,cls){
+const box = $('btLog');
+const d = document.createElement('div');
+d.className = cls||'l-sys';
+d.innerHTML = text;
+box.insertBefore(d,box.firstChild);
+while(box.children.length>200){
+box.removeChild(box.lastChild);
+}
+};
+const coordName = function(x,y){
+return LETTERS[x]+'-'+(y+1);
+};
+const fleetStripRender = function(el,ships,mode){
+el.innerHTML = '';
+const list = ships.slice().sort(function(a,b){
+return b.size-a.size;
+});
+for(let i=0;i<list.length;i++){
+const s = list[i];
+const div = document.createElement('div');
+div.className = 'fs-ship'+(s.sunk?' dead':'');
+const nm = document.createElement('span');
+nm.className = 'fsn';
+nm.textContent = SHIP_TYPES[s.type].short;
+div.appendChild(nm);
+for(let d=0;d<s.size;d++){
+const pip = document.createElement('i');
+if(s.hits&&s.hits[d]){
+pip.className = 'hurt';
+}
+div.appendChild(pip);
+}
+el.appendChild(div);
+}
+};
+const foeStripRender = function(el,view,fleet){
+el.innerHTML = '';
+const counts = {};
+for(let i=0;i<fleet.length;i++){
+counts[fleet[i].type] = fleet[i].count;
+}
+const dead = {};
+for(let i=0;i<view.sunk.length;i++){
+const t = view.sunk[i].type;
+dead[t] = (dead[t]||0)+1;
+}
+const keys = Object.keys(counts).sort(function(a,b){
+return SHIP_TYPES[b].size-SHIP_TYPES[a].size;
+});
+for(let k=0;k<keys.length;k++){
+const type = keys[k];
+for(let c=0;c<counts[type];c++){
+const isDead = (dead[type]||0)>c;
+const div = document.createElement('div');
+div.className = 'fs-ship'+(isDead?' dead':'');
+const nm = document.createElement('span');
+nm.className = 'fsn';
+nm.textContent = SHIP_TYPES[type].short;
+div.appendChild(nm);
+for(let d=0;d<SHIP_TYPES[type].size;d++){
+const pip = document.createElement('i');
+div.appendChild(pip);
+}
+el.appendChild(div);
+}
+}
+};
+const updateBattleHUD = function(){
+const M = G.match;
+if(!M){
+return;
+}
+$('btTurnCount').textContent = 'Ход '+M.turnCount;
+const tb = $('btTurn');
+if(M.over){
+tb.textContent = 'БОЙ ОКОНЧЕН';
+tb.className = 'turn-banner foe';
+}else if(M.turn==='me'){
+tb.textContent = 'ВАШ ХОД';
+tb.className = 'turn-banner me';
+}else{
+tb.textContent = M.vsBot?'ХОД БОТА...':'ХОД ПРОТИВНИКА...';
+tb.className = 'turn-banner foe';
+}
+$('myAlive').textContent = fleetAliveCount(M.my)+'/'+M.my.ships.length;
+const foeTotal = M.modeDef.fleet.reduce(function(a,f){
+return a+f.count;
+},0);
+$('foeAlive').textContent = (foeTotal-M.foeView.sunk.length)+'/'+foeTotal;
+fleetStripRender($('myFleetStrip'),M.my.ships);
+foeStripRender($('foeFleetStrip'),M.foeView,M.modeDef.fleet);
+if(M.modeDef.abilities){
+const btns = $$('.ab-btn',$('abilityBar'));
+btns.forEach(function(b){
+const key = b.dataset.ab;
+const ch = M.abilities.me[key];
+b.querySelector('.ab-ch').textContent = '×'+ch;
+const usable = ch>0&&M.turn==='me'&&!M.over&&M.phase==='battle';
+b.classList.toggle('off',!usable);
+b.classList.toggle('armed',!!G.targeting&&G.targeting.kind===key);
+});
+}
+};
+const renderAbilityBar = function(){
+const bar = $('abilityBar');
+bar.innerHTML = '';
+const keys = Object.keys(ABILITIES);
+for(let i=0;i<keys.length;i++){
+const ab = ABILITIES[keys[i]];
+const b = document.createElement('div');
+b.className = 'ab-btn';
+b.dataset.ab = ab.key;
+b.innerHTML = '<span class="ab-ch"></span><span class="ab-ico">'+ab.ico+'</span><span class="ab-name">'+ab.name+'</span>';
+b.addEventListener('click',function(){
+armAbility(ab.key);
+});
+b.addEventListener('mouseenter',function(){
+AudioSys.hover();
+$('btInfo').innerHTML = '<b>'+ab.name+'</b>: '+ab.desc;
+});
+bar.appendChild(b);
+}
+};
+const recordEvent = function(ev){
+const M = G.match;
+if(!M){
+return;
+}
+ev.t = Date.now()-M.startedAt;
+ev.turn = M.turnCount;
+M.events.push(ev);
+};
+const startMatch = function(cfg){
+const md = MODES[cfg.mode];
+const M = {
+mode:cfg.mode,
+modeDef:md,
+vsBot:cfg.vsBot,
+botLevel:cfg.botLevel||0,
+names:[
+profile.name,
+cfg.oppName||'Противник'
+],
+myRole:cfg.myRole||null,
+my:makeBoard(md.n),
+foeFull:cfg.vsBot?makeBoard(md.n):null,
+foeView:makeView(md.n),
+turn:'me',
+turnCount:1,
+phase:'placement',
+timerLeft:md.timer||0,
+skipMe:false,
+skipFoe:false,
+abilities:{
+me:{
+sonar:ABILITIES.sonar.charges,
+strike:ABILITIES.strike.charges,
+smoke:ABILITIES.smoke.charges,
+repair:ABILITIES.repair.charges
+},
+foe:{
+sonar:ABILITIES.sonar.charges,
+strike:ABILITIES.strike.charges,
+smoke:ABILITIES.smoke.charges,
+repair:ABILITIES.repair.charges
+}
+},
+events:[],
+startedAt:Date.now(),
+shotsMy:0,
+hitsMy:0,
+streakMy:0,
+shotsFoe:0,
+hitsFoe:0,
+minesHitByFoe:0,
+abilitiesUsed:{},
+over:false,
+winner:null,
+newAch:[],
+foeReady:false,
+iReady:false
+};
+G.match = M;
+G.targeting = null;
+G.heatOn = false;
+G.heatCache = null;
+G.viewVer++;
+G.botBusy = false;
+parts.length = 0;
+G.pendingMarks.clear();
+if(cfg.vsBot){
+G.bot = createBot(cfg.botLevel,md);
+G.bot.place(M.foeFull);
+}else{
+G.bot = null;
+}
+$('btMe').textContent = M.names[0];
+$('btFoe').textContent = M.names[1];
+$('btModeName').textContent = md.name;
+$('btPing').style.display = cfg.vsBot?'none':'inline-block';
+$('btnChatToggle').style.display = cfg.vsBot?'none':'inline-flex';
+$('chatPanel').classList.toggle('on',!cfg.vsBot);
+$('abilityPanel').style.display = md.abilities?'block':'none';
+$('btTimerWrap').classList.toggle('on',md.timer>0);
+$('btnHeat').style.display = cfg.vsBot?'inline-flex':'none';
+$('btLog').innerHTML = '';
+$('chatList').innerHTML = '';
+if(md.abilities){
+renderAbilityBar();
+}
+enterPlacement();
+};
+const enterPlacement = function(){
+const M = G.match;
+const md = M.modeDef;
+M.phase = 'placement';
+M.iReady = false;
+M.foeReady = false;
+G.place = {
+board:M.my,
+selectedType:null,
+dir:0,
+stage:'fleet',
+minesLeft:md.mines,
+aaLeft:md.aa,
+hover:null,
+dragShip:null
+};
+M.my.marks = new Array(md.n*md.n).fill(0);
+M.my.mines = [];
+M.my.aa = [];
+M.my.smoke = [];
+M.my.scans = [];
+rebuildGrid(M.my);
+$('placeModeName').textContent = md.name;
+buildDock();
+buildPresets();
+updatePlacementUI();
+setScreen('placement');
+log('Матч начат: '+md.name+' против '+esc(M.names[1])+'.','l-sys');
+};
+const fleetRemaining = function(){
+const M = G.match;
+const md = M.modeDef;
+const placed = {};
+for(let i=0;i<M.my.ships.length;i++){
+const t = M.my.ships[i].type;
+placed[t] = (placed[t]||0)+1;
+}
+const rem = {};
+let total = 0;
+for(let i=0;i<md.fleet.length;i++){
+const f = md.fleet[i];
+const left = f.count-(placed[f.type]||0);
+rem[f.type] = left;
+total += left;
+}
+return {
+rem:rem,
+total:total
+};
+};
+const buildDock = function(){
+const M = G.match;
+const md = M.modeDef;
+const dock = $('dockList');
+dock.innerHTML = '';
+const {rem} = fleetRemaining();
+for(let i=0;i<md.fleet.length;i++){
+const f = md.fleet[i];
+const st = SHIP_TYPES[f.type];
+const item = document.createElement('div');
+item.className = 'dock-item';
+item.dataset.type = f.type;
+const cv = document.createElement('canvas');
+item.appendChild(cv);
+const meta = document.createElement('div');
+meta.className = 'dock-meta';
+meta.innerHTML = '<div class="dn">'+st.name+'</div><div class="ds">'+st.size+' палуб'+(st.size===1?'а':'ы')+' · '+st.tth.speed+'</div>';
+item.appendChild(meta);
+const cnt = document.createElement('div');
+cnt.className = 'dock-count';
+cnt.textContent = '×'+rem[f.type];
+item.appendChild(cnt);
+item.addEventListener('click',function(){
+AudioSys.click();
+G.place.selectedType = f.type;
+G.place.stage = 'fleet';
+updatePlacementUI();
+});
+item.addEventListener('mouseenter',function(){
+AudioSys.hover();
+showShipTTH(f.type);
+});
+dock.appendChild(item);
+drawDockIcon(cv,f.type);
+}
+};
+const showShipTTH = function(type){
+const st = SHIP_TYPES[type];
+$('placeInfo').innerHTML = '<b>'+st.name+'</b> — '+st.size+' палуб'+(st.size===1?'а':'ы')+'<table class="tth-table"><tr><td>Водоизмещение</td><td>'+st.tth.tons+'</td></tr><tr><td>Скорость</td><td>'+st.tth.speed+'</td></tr><tr><td>Бронирование</td><td>'+st.tth.armor+'</td></tr><tr><td>Вооружение</td><td>'+st.tth.guns+'</td></tr></table>';
+};
+const buildPresets = function(){
+const row = $('presetRow');
+row.innerHTML = '';
+for(let i=0;i<PRESETS.length;i++){
+const p = PRESETS[i];
+const b = document.createElement('button');
+b.className = 'btn small ghost';
+b.textContent = p.name;
+b.title = p.desc;
+b.addEventListener('click',function(){
+AudioSys.click();
+applyPreset(p.key);
+});
+row.appendChild(b);
+}
+};
+const applyPreset = function(key){
+const M = G.match;
+const md = M.modeDef;
+M.my.ships = [];
+M.my.grid = new Array(md.n*md.n).fill(-1);
+const wf = function(n,x,y,size){
+return presetWeight(key,n,x,y,size);
+};
+const ok = autoPlace(M.my,md.fleet,wf);
+if(!ok){
+autoPlace(M.my,md.fleet,null);
+toast('Пресет не поместился, применена авто-расстановка.','warn');
+}
+rebuildGrid(M.my);
+G.place.selectedType = null;
+G.place.stage = 'fleet';
+advancePlaceStage();
+updatePlacementUI();
+toast('Пресет «'+PRESETS.find(function(p){
+return p.key===key;
+}).name+'» применён.');
+};
+const advancePlaceStage = function(){
+const P = G.place;
+const md = G.match.modeDef;
+const {total} = fleetRemaining();
+if(total===0&&P.stage==='fleet'){
+if(P.minesLeft>0){
+P.stage = 'mines';
+}else if(P.aaLeft>0){
+P.stage = 'aa';
+}
+}
+if(P.stage==='mines'&&P.minesLeft===0){
+P.stage = md.aa>0&&P.aaLeft>0?'aa':'fleet';
+}
+if(P.stage==='aa'&&P.aaLeft===0){
+P.stage = 'fleet';
+}
+};
+const placementReady = function(){
+const P = G.place;
+const {total} = fleetRemaining();
+return total===0&&P.minesLeft===0&&P.aaLeft===0;
+};
+const updatePlacementUI = function(){
+const M = G.match;
+const P = G.place;
+const md = M.modeDef;
+const {rem,total} = fleetRemaining();
+$$('.dock-item',$('dockList')).forEach(function(item){
+const t = item.dataset.type;
+item.classList.toggle('sel',P.selectedType===t);
+item.classList.toggle('done',rem[t]<=0);
+item.querySelector('.dock-count').textContent = '×'+rem[t];
+});
+const stages = [];
+stages.push({
+name:'Флот '+(total===0?'✔':'('+total+')'),
+on:P.stage==='fleet'&&total>0,
+ok:total===0
+});
+if(md.mines>0){
+stages.push({
+name:'Мины '+(P.minesLeft===0?'✔':'('+P.minesLeft+')'),
+on:P.stage==='mines',
+ok:P.minesLeft===0&&total===0
+});
+}
+if(md.aa>0){
+stages.push({
+name:'ПВО '+(P.aaLeft===0?'✔':'('+P.aaLeft+')'),
+on:P.stage==='aa',
+ok:P.aaLeft===0&&total===0
+});
+}
+const sl = $('placeStage');
+sl.innerHTML = '';
+stages.forEach(function(s){
+const d = document.createElement('div');
+d.className = 'stage-pill'+(s.on?' on':'')+(s.ok?' ok':'');
+d.textContent = s.name;
+sl.appendChild(d);
+});
+let hint = '';
+if(P.stage==='mines'){
+hint = '<b>Установка мин:</b> кликните по свободной воде без палуб. Осталось: '+P.minesLeft+'. Мина лишает противника хода при подрыве.';
+}else if(P.stage==='aa'){
+hint = '<b>Развёртывание ПВО:</b> кликните центр зоны 3×3 на свободной воде рядом с флотом. Осталось: '+P.aaLeft+'. Батарея перехватывает первое попадание по кораблю в зоне, палуба остаётся целой.';
+}else if(P.selectedType){
+hint = '<b>'+SHIP_TYPES[P.selectedType].name+'</b>: кликните по сетке для установки. <span class="kbd">R</span> или правая кнопка — поворот. Клик по установленному кораблю — взять его.';
+}else if(total>0){
+hint = 'Выберите корабль в доках справа, примените пресет или нажмите «Авто». Корабли не должны касаться друг друга.';
+}else{
+hint = '<b>Флот готов!</b> Нажмите «Готов к бою».'+(M.vsBot?'':' Ожидаем готовности противника.');
+}
+$('placeHint').innerHTML = hint;
+$('btnReady').disabled = !placementReady()||M.iReady;
+$('btnReady').textContent = M.iReady?'⏳ Ожидание противника...':'⚓ Готов к бою';
+};
+const placePointer = function(e,isDown,isRight){
+const M = G.match;
+const P = G.place;
+if(!M||M.phase!=='placement'){
+return;
+}
+const cell = pointerCell($('placeCanvas'),M.modeDef.n,e);
+P.hover = cell;
+if(!isDown||!cell){
+return;
+}
+const md = M.modeDef;
+const i = idxOf(md.n,cell.x,cell.y);
+if(isRight){
+P.dir = P.dir===0?1:0;
+AudioSys.click();
+updatePlacementUI();
+return;
+}
+if(P.stage==='mines'){
+if(isWaterCell(M.my,cell.x,cell.y)){
+M.my.mines.push(i);
+P.minesLeft--;
+AudioSys.ability();
+advancePlaceStage();
+updatePlacementUI();
+}else{
+AudioSys.tick();
+toast('Мина ставится только на пустую воду без палуб.','warn');
+}
+return;
+}
+if(P.stage==='aa'){
+if(P.aaLeft>0){
+const zx = clamp(cell.x,1,md.n-2);
+const zy = clamp(cell.y,1,md.n-2);
+if(!isWaterCell(M.my,zx,zy)){
+AudioSys.tick();
+toast('Батарея ПВО ставится только на свободную воду без палуб.','warn');
+return;
+}
+let dup = false;
+for(let a=0;a<M.my.aa.length;a++){
+if(M.my.aa[a].x===zx&&M.my.aa[a].y===zy){
+dup = true;
+break;
+}
+}
+if(dup){
+AudioSys.tick();
+return;
+}
+M.my.aa.push({
+x:zx,
+y:zy,
+charges:1
+});
+P.aaLeft--;
+AudioSys.ability();
+advancePlaceStage();
+updatePlacementUI();
+}
+return;
+}
+const loc = shipAt(M.my,cell.x,cell.y);
+if(loc&&!P.selectedType){
+const ship = loc.ship;
+P.selectedType = ship.type;
+P.dir = ship.dir;
+removeShip(M.my,ship.id);
+AudioSys.click();
+updatePlacementUI();
+return;
+}
+if(P.selectedType){
+const {rem} = fleetRemaining();
+if(rem[P.selectedType]<=0){
+P.selectedType = null;
+updatePlacementUI();
+return;
+}
+const cells = cellsFor(P.selectedType,cell.x,cell.y,P.dir);
+if(canPlace(M.my,cells)){
+addShip(M.my,P.selectedType,cell.x,cell.y,P.dir);
+rebuildGrid(M.my);
+AudioSys.splash();
+const after = fleetRemaining();
+if(after.rem[P.selectedType]<=0){
+let nextType = null;
+const keys = Object.keys(after.rem);
+for(let k=0;k<keys.length;k++){
+if(after.rem[keys[k]]>0){
+nextType = keys[k];
+break;
+}
+}
+P.selectedType = nextType;
+}
+advancePlaceStage();
+updatePlacementUI();
+}else{
+AudioSys.tick();
+}
+}
+};
+const beginBattle = function(firstSide){
+const M = G.match;
+rebuildGrid(M.my);
+sanitizeSpecials(M.my);
+rebuildGrid(M.my);
+if(M.vsBot&&M.foeFull){
+rebuildGrid(M.foeFull);
+sanitizeSpecials(M.foeFull);
+rebuildGrid(M.foeFull);
+}
+M.phase = 'battle';
+M.turn = firstSide;
+M.turnCount = 1;
+M.startedAt = Date.now();
+M.timerLeft = M.modeDef.timer||0;
+G.lastTickSec = -1;
+recordEvent({
+k:'start',
+first:firstSide
+});
+setScreen('battle');
+updateBattleHUD();
+log('⚔ Бой начался! Первый ход: '+(firstSide==='me'?'вы':'противник')+'.','l-warn');
+AudioSys.alarm();
+if(M.turn==='foe'&&M.vsBot){
+scheduleBot();
+}
+};
+const scheduleBot = function(){
+G.botThinkAt = nowMs()+700+rnd()*900;
+G.botBusy = false;
+};
+const setTurn = function(side){
+const M = G.match;
+if(!M||M.over){
+return;
+}
+let next = side;
+if(next==='me'&&M.skipMe){
+M.skipMe = false;
+next = 'foe';
+log('💣 Вы потеряли ход из-за подрыва на мине!','l-warn');
+}else if(next==='foe'&&M.skipFoe){
+M.skipFoe = false;
+next = 'me';
+log('💣 Противник потерял ход из-за подрыва на мине!','l-warn');
+}
+const changed = M.turn!==next;
+M.turn = next;
+if(changed){
+M.turnCount++;
+}
+M.timerLeft = M.modeDef.timer||0;
+G.lastTickSec = -1;
+G.targeting = null;
+G.heatCache = null;
+updateBattleHUD();
+if(next==='foe'&&M.vsBot&&!M.over){
+scheduleBot();
+}
+};
+const impactFX = function(side,x,y,r){
+if(r==='hit'||r==='kill'){
+spawnExplosion(side,x,y,r==='kill');
+G.shake = r==='kill'?14:8;
+if(r==='kill'){
+AudioSys.sunk();
+}else{
+AudioSys.explosion(false);
+AudioSys.hitMetal();
+}
+}else if(r==='mine'){
+spawnExplosion(side,x,y,true);
+spawnSplash(side,x,y,true);
+G.shake = 16;
+AudioSys.mine();
+}else if(r==='aa'){
+spawnExplosion(side,x,y,false);
+spawnRingAA(side,x,y);
+AudioSys.explosion(false);
+}else if(r==='smoke'){
+spawnSplash(side,x,y,false);
+AudioSys.splash();
+}else{
+spawnSplash(side,x,y,false);
+AudioSys.splash();
+}
+};
+const spawnRingAA = function(side,x,y){
+addPart({
+kind:'ring',
+side:side,
+x:x+0.5,
+y:y+0.5,
+life:0,
+ttl:0.9,
+size:0.2,
+grow:2.6,
+color:'water'
+});
+};
+const fireShellAt = function(side,x,y,r,extraDelay){
+const dur = 0.48+(extraDelay||0);
+G.pendingMarks.set(pendingKey(side,x,y),nowMs()+dur*1000+60);
+AudioSys.shot();
+AudioSys.whistle(dur);
+spawnShell(side,x,y,function(){
+G.pendingMarks.delete(pendingKey(side,x,y));
+impactFX(side,x,y,r);
+},dur);
+};
+const resultText = function(p,who){
+const cn = coordName(p.x,p.y);
+if(p.r==='kill'){
+return who+' — '+cn+': <b>ПОТОПЛЕН '+SHIP_TYPES[p.ship.type].name+'!</b>';
+}
+if(p.r==='hit'){
+return who+' — '+cn+': попадание!';
+}
+if(p.r==='mine'){
+return who+' — '+cn+': подрыв на мине!';
+}
+if(p.r==='aa'){
+return who+' — '+cn+': снаряд перехвачен ПВО, палуба цела!';
+}
+if(p.r==='smoke'){
+return who+' — '+cn+': залп ушёл в дым.';
+}
+return who+' — '+cn+': мимо.';
+};
+const resultClass = function(p,mine){
+if(p.r==='kill'){
+return 'l-kill';
+}
+if(p.r==='mine'||p.r==='aa'||p.r==='smoke'){
+return 'l-warn';
+}
+return mine?'l-me':'l-foe';
+};
+const afterMyHit = function(p){
+const M = G.match;
+if(p.r==='hit'||p.r==='kill'){
+M.hitsMy++;
+M.streakMy++;
+stats.hits++;
+award('first_blood');
+if(M.streakMy>=5){
+award('sharpshooter');
+}
+if(p.r==='kill'){
+stats.kills++;
+if(p.ship.type==='carrier'){
+award('leviathan');
+}
+}
+}else{
+M.streakMy = 0;
+}
+};
+const myShot = function(x,y){
+const M = G.match;
+if(!M||M.over||M.phase!=='battle'||M.turn!=='me'){
+return;
+}
+if(G.targeting){
+return;
+}
+const i = idxOf(M.modeDef.n,x,y);
+if(M.foeView.marks[i]!==0){
+toast('Эта клетка уже обстреляна.','warn');
+return;
+}
+M.shotsMy++;
+stats.shots++;
+const pk = M.modeDef.n===12?'n12':'n10';
+patterns[pk].shot[i]++;
+if(M.vsBot){
+const p = resolveShot(M.foeFull,x,y);
+applyPayload(M.foeView,p);
+fireShellAt(1,x,y,p.r);
+recordEvent({
+k:'shot',
+side:1,
+x:x,
+y:y,
+p:clone(p)
+});
+afterMyHit(p);
+log(resultText(p,'Вы'),resultClass(p,true));
+if(p.over){
+setTimeout(function(){
+finishMatch('me');
+},900);
+return;
+}
+if(p.r==='hit'||p.r==='kill'){
+setTurn('me');
+}else{
+setTurn('foe');
+}
+}else{
+if(Net.pendingShot){
+return;
+}
+Net.pendingShot = true;
+$('btInfo').innerHTML = 'Снаряд в пути... ожидание подтверждения.';
+Net.send('shot',{
+x:x,
+y:y
+},true);
+}
+updateBattleHUD();
+};
+const onMyShotResult = function(msg){
+const M = G.match;
+if(!M){
+return;
+}
+Net.pendingShot = false;
+const p = msg.p;
+applyPayload(M.foeView,p);
+fireShellAt(1,p.x,p.y,p.r);
+recordEvent({
+k:'shot',
+side:1,
+x:p.x,
+y:p.y,
+p:clone(p)
+});
+afterMyHit(p);
+log(resultText(p,'Вы'),resultClass(p,true));
+verifyCs(p.cs);
+if(p.over){
+setTimeout(function(){
+finishMatch('me');
+},900);
+return;
+}
+const nextSide = msg.turn===M.myRole?'me':'foe';
+if(msg.skip){
+M.skipMe = true;
+}
+setTurn(nextSide);
+$('btInfo').innerHTML = 'Огонь по сетке противника.';
+};
+const verifyCs = function(remoteCs){
+const M = G.match;
+if(!M||!remoteCs){
+return;
+}
+const local = csView(M.foeView);
+if(local!==remoteCs){
+log('⚠ Рассинхронизация полей! Запрос сверки...','l-warn');
+Net.send('resyncReq',{},true);
+}
+};
+const enemyShotResolve = function(x,y){
+const M = G.match;
+const p = resolveShot(M.my,x,y);
+M.shotsFoe++;
+if(p.r==='hit'||p.r==='kill'){
+M.hitsFoe++;
+}
+if(p.r==='mine'){
+M.minesHitByFoe++;
+if(M.minesHitByFoe>=3){
+award('minefield');
+}
+}
+fireShellAt(0,x,y,p.r);
+recordEvent({
+k:'shot',
+side:0,
+x:x,
+y:y,
+p:clone(p)
+});
+log(resultText(p,'Противник'),resultClass(p,false));
+if(G.bot){
+G.bot.noteResult(x,y,p.r);
+}
+if(M.vsBot){
+if(p.over){
+setTimeout(function(){
+finishMatch('foe');
+},900);
+return;
+}
+if(p.r==='hit'||p.r==='kill'){
+setTurn('foe');
+}else if(p.r==='mine'){
+M.skipFoe = true;
+setTurn('me');
+}else{
+setTurn('me');
+}
+}else{
+const myRole = M.myRole;
+const foeRole = myRole==='host'?'guest':'host';
+let turnRole;
+let skip = false;
+if(p.r==='hit'||p.r==='kill'){
+turnRole = foeRole;
+}else if(p.r==='mine'){
+turnRole = myRole;
+skip = true;
+}else{
+turnRole = myRole;
+}
+Net.send('result',{
+p:p,
+turn:turnRole,
+skip:skip
+},true);
+if(p.over){
+setTimeout(function(){
+finishMatch('foe');
+},900);
+return;
+}
+if(skip){
+M.skipFoe = true;
+}
+setTurn(turnRole===myRole?'me':'foe');
+}
+updateBattleHUD();
+};
+const botAct = function(){
+const M = G.match;
+if(!M||M.over||M.turn!=='foe'||!M.vsBot){
+return;
+}
+G.botBusy = true;
+const botView = {
+n:M.my.n,
+marks:M.my.marks,
+sunk:M.my.ships.filter(function(s){
+return s.sunk;
+}).map(function(s){
+return {
+type:s.type,
+x:s.x,
+y:s.y,
+dir:s.dir,
+size:s.size
+};
+}),
+smoke:serializeSmoke(M.my),
+scans:[]
+};
+if(M.modeDef.abilities){
+const plan = G.bot.planAbility(botView,M.foeFull,M.abilities.foe);
+if(plan){
+executeBotAbility(plan);
+return;
+}
+}
+const cell = G.bot.chooseShot(botView);
+if(cell<0){
+setTurn('me');
+return;
+}
+const x = cell%M.modeDef.n;
+const y = Math.floor(cell/M.modeDef.n);
+enemyShotResolve(x,y);
+G.botBusy = false;
+};
+const executeBotAbility = function(plan){
+const M = G.match;
+const ch = M.abilities.foe;
+if(plan.kind==='sonar'&&ch.sonar>0){
+ch.sonar--;
+const res = resolveSonar(M.my,plan.x,plan.y);
+const found = [];
+for(let s=0;s<M.my.ships.length;s++){
+const ship = M.my.ships[s];
+if(ship.sunk){
+continue;
+}
+for(let d=0;d<ship.cells.length;d++){
+const cell = ship.cells[d];
+if(inZone({x:plan.x,y:plan.y},cell.x,cell.y)&&!ship.hits[d]){
+const i = idxOf(M.modeDef.n,cell.x,cell.y);
+if(M.my.marks[i]===0&&found.indexOf(i)<0){
+found.push(i);
+}
+}
+}
+}
+G.bot.rememberSonarCells(found);
+G.bot.memory.scannedZones.push(plan.x+','+plan.y);
+log('◎ Противник применил сонар в районе '+coordName(plan.x,plan.y)+': обнаружено палуб — <b>'+res.c+'</b>.','l-warn');
+spawnSonarRing(0,plan.x,plan.y);
+AudioSys.sonar();
+recordEvent({
+k:'ab',
+side:0,
+kind:'sonar',
+x:plan.x,
+y:plan.y,
+c:res.c
+});
+G.botThinkAt = nowMs()+800;
+G.botBusy = false;
+return;
+}
+if(plan.kind==='smoke'&&ch.smoke>0){
+ch.smoke--;
+M.foeFull.smoke.push({
+x:plan.x,
+y:plan.y,
+ttl:3
+});
+M.foeView.smoke = serializeSmoke(M.foeFull);
+G.viewVer++;
+log('☁ Противник накрыл дымовой завесой СВОЙ флот в районе '+coordName(plan.x,plan.y)+' (3 выстрела).','l-warn');
+AudioSys.ability();
+recordEvent({
+k:'ab',
+side:1,
+kind:'smoke',
+x:plan.x,
+y:plan.y
+});
+G.botThinkAt = nowMs()+700;
+G.botBusy = false;
+updateBattleHUD();
+return;
+}
+if(plan.kind==='repair'&&ch.repair>0){
+const ship = M.foeFull.ships.find(function(s){
+return s.id===plan.shipId;
+});
+if(ship&&ship.hits[plan.deck]&&!ship.sunk){
+ch.repair--;
+ship.hits[plan.deck] = false;
+const c = ship.cells[plan.deck];
+const i = idxOf(M.modeDef.n,c.x,c.y);
+M.foeFull.marks[i] = 0;
+M.foeView.marks[i] = 0;
+G.viewVer++;
+spawnRepairFx(1,c.x,c.y);
+AudioSys.repair();
+log('🔧 Противник отремонтировал палубу своего корабля ('+coordName(c.x,c.y)+').','l-warn');
+recordEvent({
+k:'ab',
+side:1,
+kind:'repair',
+x:c.x,
+y:c.y
+});
+updateBattleHUD();
+setTurn('me');
+G.botBusy = false;
+return;
+}
+G.botBusy = false;
+G.botThinkAt = nowMs()+200;
+return;
+}
+if(plan.kind==='strike'&&ch.strike>0){
+ch.strike--;
+const res = resolveStrike(M.my,plan.x,plan.y,plan.dir);
+log('✈ Противник нанёс авиаудар по линии от '+coordName(plan.x,plan.y)+' ('+(plan.dir===0?'горизонталь':'вертикаль')+')!','l-warn');
+recordEvent({
+k:'ab',
+side:0,
+kind:'strike',
+x:plan.x,
+y:plan.y,
+dir:plan.dir,
+cells:clone(res.cells)
+});
+for(let k=0;k<res.cells.length;k++){
+const p = res.cells[k];
+fireShellAt(0,p.x,p.y,p.r,k*0.12);
+M.shotsFoe++;
+if(p.r==='hit'||p.r==='kill'){
+M.hitsFoe++;
+}
+if(p.r==='mine'){
+M.minesHitByFoe++;
+if(M.minesHitByFoe>=3){
+award('minefield');
+}
+}
+G.bot.noteResult(p.x,p.y,p.r);
+log(resultText(p,'Авиаудар противника'),resultClass(p,false));
+}
+const anyOver = res.cells.some(function(p){
+return p.over;
+});
+if(anyOver){
+setTimeout(function(){
+finishMatch('foe');
+},1400);
+}else{
+setTurn('me');
+}
+G.botBusy = false;
+updateBattleHUD();
+return;
+}
+G.botBusy = false;
+G.botThinkAt = nowMs()+300;
+};
+const armAbility = function(kind){
+const M = G.match;
+if(!M||M.over||M.turn!=='me'||M.phase!=='battle'){
+return;
+}
+if(M.abilities.me[kind]<=0){
+toast('Заряды способности исчерпаны.','warn');
+return;
+}
+AudioSys.click();
+if(G.targeting&&G.targeting.kind===kind){
+G.targeting = null;
+}else{
+G.targeting = {
+kind:kind
+};
+}
+const ab = ABILITIES[kind];
+let hint = '<b>'+ab.name+'</b>: '+ab.desc;
+if(kind==='strike'){
+hint += ' Ось: '+(G.strikeDir===0?'горизонталь':'вертикаль')+' (<span class="kbd">R</span> — сменить).';
+}
+if(kind==='sonar'||kind==='strike'){
+hint += ' Кликните по полю противника. Esc — отмена.';
+}else{
+hint += ' Кликните по своему полю. Esc — отмена.';
+}
+$('btInfo').innerHTML = hint;
+updateBattleHUD();
+};
+const useAbilityAt = function(kind,x,y){
+const M = G.match;
+const ch = M.abilities.me;
+if(kind==='sonar'){
+if(M.vsBot){
+ch.sonar--;
+const res = resolveSonar(M.foeFull,x,y);
+M.foeView.scans.push({
+x:x,
+y:y,
+c:res.c
+});
+G.viewVer++;
+spawnSonarRing(1,x,y);
+AudioSys.sonar();
+log('◎ Сонар '+coordName(x,y)+': обнаружено палуб — <b>'+res.c+'</b>.','l-me');
+recordEvent({
+k:'ab',
+side:1,
+kind:'sonar',
+x:x,
+y:y,
+c:res.c
+});
+M.abilitiesUsed.sonar = true;
+checkTechnocrat();
+G.targeting = null;
+updateBattleHUD();
+}else{
+Net.send('ab',{
+kind:'sonar',
+x:x,
+y:y
+},true);
+G.targeting = null;
+}
+return;
+}
+if(kind==='strike'){
+const dir = G.strikeDir;
+if(M.vsBot){
+ch.strike--;
+const res = resolveStrike(M.foeFull,x,y,dir);
+log('✈ Авиаудар по линии от '+coordName(x,y)+'!','l-me');
+recordEvent({
+k:'ab',
+side:1,
+kind:'strike',
+x:x,
+y:y,
+dir:dir,
+cells:clone(res.cells)
+});
+for(let k=0;k<res.cells.length;k++){
+const p = res.cells[k];
+applyPayload(M.foeView,p);
+fireShellAt(1,p.x,p.y,p.r,k*0.12);
+M.shotsMy++;
+stats.shots++;
+afterMyHit(p);
+log(resultText(p,'Авиаудар'),resultClass(p,true));
+}
+M.abilitiesUsed.strike = true;
+checkTechnocrat();
+G.targeting = null;
+const anyOver = res.cells.some(function(p){
+return p.over;
+});
+if(anyOver){
+setTimeout(function(){
+finishMatch('me');
+},1400);
+}else{
+setTurn('foe');
+}
+updateBattleHUD();
+}else{
+Net.send('ab',{
+kind:'strike',
+x:x,
+y:y,
+dir:dir
+},true);
+G.targeting = null;
+}
+return;
+}
+if(kind==='smoke'){
+const zx = clamp(x,1,M.modeDef.n-2);
+const zy = clamp(y,1,M.modeDef.n-2);
+ch.smoke--;
+M.my.smoke.push({
+x:zx,
+y:zy,
+ttl:3
+});
+AudioSys.ability();
+log('☁ Дымовая завеса развёрнута: '+coordName(zx,zy)+'.','l-me');
+recordEvent({
+k:'ab',
+side:0,
+kind:'smoke',
+x:zx,
+y:zy
+});
+if(!M.vsBot){
+Net.send('ab',{
+kind:'smoke',
+x:zx,
+y:zy,
+smoke:serializeSmoke(M.my)
+},true);
+}
+M.abilitiesUsed.smoke = true;
+checkTechnocrat();
+G.targeting = null;
+updateBattleHUD();
+return;
+}
+if(kind==='repair'){
+const i = idxOf(M.modeDef.n,x,y);
+const loc = shipAt(M.my,x,y);
+if(!loc){
+toast('Выберите подбитую палубу своего корабля.','warn');
+return;
+}
+const ship = loc.ship;
+if(ship.sunk){
+toast('Потопленный корабль не ремонтируется.','warn');
+return;
+}
+const deck = loc.deck;
+if(!ship.hits[deck]){
+toast('Эта палуба не повреждена.','warn');
+return;
+}
+ch.repair--;
+ship.hits[deck] = false;
+M.my.marks[i] = 0;
+spawnRepairFx(0,x,y);
+AudioSys.repair();
+log('🔧 Ремонт палубы '+coordName(x,y)+' выполнен.','l-me');
+recordEvent({
+k:'ab',
+side:0,
+kind:'repair',
+x:x,
+y:y
+});
+if(!M.vsBot){
+Net.send('ab',{
+kind:'repair',
+x:x,
+y:y
+},true);
+}
+M.abilitiesUsed.repair = true;
+checkTechnocrat();
+G.targeting = null;
+if(M.vsBot){
+setTurn('foe');
+}
+updateBattleHUD();
+return;
+}
+};
+const checkTechnocrat = function(){
+const M = G.match;
+const u = M.abilitiesUsed;
+if(u.sonar&&u.strike&&u.smoke&&u.repair){
+award('technocrat');
+}
+};
+const onAbResult = function(msg){
+const M = G.match;
+if(!M){
+return;
+}
+if(msg.kind==='sonar'){
+M.abilities.me.sonar--;
+M.foeView.scans.push({
+x:msg.x,
+y:msg.y,
+c:msg.c
+});
+G.viewVer++;
+spawnSonarRing(1,msg.x,msg.y);
+AudioSys.sonar();
+log('◎ Сонар '+coordName(msg.x,msg.y)+': обнаружено палуб — <b>'+msg.c+'</b>.','l-me');
+recordEvent({
+k:'ab',
+side:1,
+kind:'sonar',
+x:msg.x,
+y:msg.y,
+c:msg.c
+});
+M.abilitiesUsed.sonar = true;
+checkTechnocrat();
+verifyCs(msg.cs);
+}else if(msg.kind==='strike'){
+M.abilities.me.strike--;
+log('✈ Авиаудар по линии от '+coordName(msg.x,msg.y)+'!','l-me');
+recordEvent({
+k:'ab',
+side:1,
+kind:'strike',
+x:msg.x,
+y:msg.y,
+dir:msg.dir,
+cells:clone(msg.cells)
+});
+for(let k=0;k<msg.cells.length;k++){
+const p = msg.cells[k];
+applyPayload(M.foeView,p);
+fireShellAt(1,p.x,p.y,p.r,k*0.12);
+M.shotsMy++;
+stats.shots++;
+afterMyHit(p);
+log(resultText(p,'Авиаудар'),resultClass(p,true));
+}
+M.abilitiesUsed.strike = true;
+checkTechnocrat();
+verifyCs(msg.cs);
+const anyOver = msg.cells.some(function(p){
+return p.over;
+});
+if(anyOver){
+setTimeout(function(){
+finishMatch('me');
+},1400);
+updateBattleHUD();
+return;
+}
+}
+if(msg.turn){
+const nextSide = msg.turn===M.myRole?'me':'foe';
+setTurn(nextSide);
+}
+updateBattleHUD();
+};
+const onEnemyAb = function(msg){
+const M = G.match;
+if(!M){
+return;
+}
+const myRole = M.myRole;
+const foeRole = myRole==='host'?'guest':'host';
+if(msg.kind==='sonar'){
+const res = resolveSonar(M.my,msg.x,msg.y);
+spawnSonarRing(0,msg.x,msg.y);
+AudioSys.sonar();
+log('◎ Противник применил сонар: '+coordName(msg.x,msg.y)+'.','l-warn');
+recordEvent({
+k:'ab',
+side:0,
+kind:'sonar',
+x:msg.x,
+y:msg.y,
+c:res.c
+});
+Net.send('abResult',{
+kind:'sonar',
+x:msg.x,
+y:msg.y,
+c:res.c,
+cs:res.cs,
+turn:foeRole
+},true);
+}else if(msg.kind==='strike'){
+const res = resolveStrike(M.my,msg.x,msg.y,msg.dir);
+log('✈ Противник нанёс авиаудар!','l-warn');
+recordEvent({
+k:'ab',
+side:0,
+kind:'strike',
+x:msg.x,
+y:msg.y,
+dir:msg.dir,
+cells:clone(res.cells)
+});
+for(let k=0;k<res.cells.length;k++){
+const p = res.cells[k];
+fireShellAt(0,p.x,p.y,p.r,k*0.12);
+M.shotsFoe++;
+if(p.r==='hit'||p.r==='kill'){
+M.hitsFoe++;
+}
+if(p.r==='mine'){
+M.minesHitByFoe++;
+if(M.minesHitByFoe>=3){
+award('minefield');
+}
+}
+log(resultText(p,'Авиаудар противника'),resultClass(p,false));
+}
+Net.send('abResult',{
+kind:'strike',
+x:msg.x,
+y:msg.y,
+dir:msg.dir,
+cells:res.cells,
+cs:res.cs,
+turn:myRole
+},true);
+const anyOver = res.cells.some(function(p){
+return p.over;
+});
+if(anyOver){
+setTimeout(function(){
+finishMatch('foe');
+},1400);
+}else{
+setTurn('me');
+}
+}else if(msg.kind==='smoke'){
+M.foeView.smoke = clone(msg.smoke);
+G.viewVer++;
+log('☁ Противник поставил дымовую завесу на своём поле.','l-warn');
+recordEvent({
+k:'ab',
+side:1,
+kind:'smoke',
+x:msg.x,
+y:msg.y
+});
+}else if(msg.kind==='repair'){
+M.foeView.marks[idxOf(M.modeDef.n,msg.x,msg.y)] = 0;
+G.viewVer++;
+spawnRepairFx(1,msg.x,msg.y);
+log('🔧 Противник отремонтировал палубу '+coordName(msg.x,msg.y)+'.','l-warn');
+recordEvent({
+k:'ab',
+side:1,
+kind:'repair',
+x:msg.x,
+y:msg.y
+});
+setTurn('foe');
+}
+updateBattleHUD();
+};
+const autoTimeoutShot = function(){
+const M = G.match;
+const cell = randomUnshot(M.foeView,false);
+if(cell<0){
+return;
+}
+const x = cell%M.modeDef.n;
+const y = Math.floor(cell/M.modeDef.n);
+log('⏱ Время вышло! Залп уходит в '+coordName(x,y)+'.','l-warn');
+G.targeting = null;
+myShot(x,y);
+};
+const ratingDelta = function(win){
+const M = G.match;
+if(win){
+if(M.vsBot){
+const def = BOT_LEVELS.find(function(b){
+return b.lvl===M.botLevel;
+});
+return def?def.rating:10;
+}
+return 25;
+}
+if(M.vsBot){
+return -(4+M.botLevel*4);
+}
+return -15;
+};
+const updatePatternsEnd = function(){
+const M = G.match;
+const pk = M.modeDef.n===12?'n12':'n10';
+for(let s=0;s<M.my.ships.length;s++){
+const ship = M.my.ships[s];
+for(let d=0;d<ship.cells.length;d++){
+const c = ship.cells[d];
+patterns[pk].place[idxOf(M.modeDef.n,c.x,c.y)]++;
+}
+}
+patterns[pk].games++;
+saveJSON('sb_patterns',patterns);
+};
+const saveReplayNow = function(){
+const M = G.match;
+const rec = {
+id:uid(),
+date:Date.now(),
+mode:M.mode,
+theme:settings.theme,
+names:M.names.slice(),
+vsBot:M.vsBot,
+botLevel:M.botLevel,
+winner:M.winner,
+turns:M.turnCount,
+sides:[
+{
+kind:'full',
+board:{
+n:M.my.n,
+ships:M.my.ships.map(function(s){
+return {
+id:s.id,
+type:s.type,
+x:s.x,
+y:s.y,
+dir:s.dir,
+size:s.size
+};
+}),
+mines:M.my.mines.slice(),
+aa:M.my.aa.map(function(z){
+return {
+x:z.x,
+y:z.y,
+charges:z.charges
+};
+})
+}
+},
+M.vsBot?{
+kind:'full',
+board:{
+n:M.foeFull.n,
+ships:M.foeFull.ships.map(function(s){
+return {
+id:s.id,
+type:s.type,
+x:s.x,
+y:s.y,
+dir:s.dir,
+size:s.size
+};
+}),
+mines:M.foeFull.mines.slice(),
+aa:M.foeFull.aa.map(function(z){
+return {
+x:z.x,
+y:z.y,
+charges:z.charges
+};
+})
+}
+}:{
+kind:'view',
+n:M.modeDef.n,
+reveal:M.foeReveal||null
+}
+],
+events:clone(M.events)
+};
+replays.unshift(rec);
+if(replays.length>6){
+replays = replays.slice(0,6);
+}
+saveJSON('sb_replays',replays);
+};
+const finishMatch = function(winner){
+const M = G.match;
+if(!M||M.over){
+return;
+}
+M.over = true;
+M.winner = winner;
+M.phase = 'over';
+recordEvent({
+k:'end',
+winner:winner
+});
+const win = winner==='me';
+const dur = Math.round((Date.now()-M.startedAt)/1000);
+stats.games++;
+stats.totalTime += dur;
+stats.perMode[M.mode].g++;
+if(win){
+stats.wins++;
+stats.perMode[M.mode].w++;
+stats.curStreak++;
+if(stats.curStreak>stats.bestStreak){
+stats.bestStreak = stats.curStreak;
+}
+}else{
+stats.losses++;
+stats.curStreak = 0;
+}
+if(!M.vsBot){
+stats.onlineGames++;
+if(win){
+stats.onlineWins++;
+}
+}
+const delta = ratingDelta(win);
+stats.rating = Math.max(0,stats.rating+delta);
+if(win){
+award('first_win');
+if(stats.wins>=10){
+award('veteran');
+}
+if(stats.curStreak>=3){
+award('streak3');
+}
+const lost = M.my.ships.filter(function(s){
+return s.sunk;
+}).length;
+if(lost===0){
+award('flawless');
+}
+if(fleetAliveCount(M.my)===1){
+award('comeback');
+}
+if(M.mode==='blitz'){
+award('blitzkrieg');
+}
+if(!M.vsBot){
+award('net_captain');
+}
+if(M.vsBot&&M.botLevel===3){
+award('admiral_slayer');
+}
+if(M.vsBot&&M.botLevel===4){
+award('strategist_slayer');
+}
+}
+updatePatternsEnd();
+saveJSON('sb_stats',stats);
+saveReplayNow();
+updateTopbar();
+if(win){
+AudioSys.win();
+}else{
+AudioSys.lose();
+}
+G.shake = win?6:18;
+if(!M.vsBot){
+Net.send('reveal',{
+ships:M.my.ships.map(function(s){
+return {
+type:s.type,
+x:s.x,
+y:s.y,
+dir:s.dir,
+size:s.size
+};
+})
+},true);
+}
+const acc = M.shotsMy>0?Math.round(M.hitsMy/M.shotsMy*100):0;
+const body = document.createElement('div');
+body.innerHTML = '<div class="go-banner '+(win?'win':'lose')+'">'+(win?'ПОБЕДА':'ПОРАЖЕНИЕ')+'</div><div class="go-sub">'+esc(M.names[0])+' против '+esc(M.names[1])+' · '+M.modeDef.name+'</div><table class="stat-table"><tr><td>Длительность</td><td>'+fmtClock(dur)+'</td></tr><tr><td>Ходов</td><td>'+M.turnCount+'</td></tr><tr><td>Ваши выстрелы</td><td>'+M.shotsMy+'</td></tr><tr><td>Точность</td><td>'+acc+'%</td></tr><tr><td>Потоплено вами</td><td>'+M.foeView.sunk.length+'</td></tr><tr><td>Потеряно кораблей</td><td>'+M.my.ships.filter(function(s){
+return s.sunk;
+}).length+'</td></tr><tr><td>Рейтинг</td><td>'+(delta>=0?'+':'')+delta+' → '+stats.rating+'</td></tr></table>'+(M.newAch.length>0?'<div class="go-ach">🏅 Новые достижения: '+esc(M.newAch.join(', '))+'</div>':'');
+const buttons = [];
+if(M.vsBot){
+buttons.push({
+label:'⚔ Реванш',
+cls:'primary',
+fn:function(close){
+close();
+startMatch({
+mode:M.mode,
+vsBot:true,
+botLevel:M.botLevel,
+oppName:M.names[1]
+});
+}
+});
+}else{
+buttons.push({
+label:'⚔ Предложить реванш',
+cls:'primary',
+fn:function(close){
+close();
+Net.send('rematchReq',{},true);
+toast('Предложение реванша отправлено.');
+}
+});
+}
+buttons.push({
+label:'🎬 Повтор',
+fn:function(close){
+close();
+openReplay(replays[0].id);
+}
+});
+buttons.push({
+label:'В меню',
+cls:'ghost',
+fn:function(close){
+close();
+leaveToMenu();
+}
+});
+setTimeout(function(){
+openModal({
+title:win?'Бой выигран':'Бой проигран',
+body:body,
+buttons:buttons
+});
+},1200);
+updateBattleHUD();
+};
+const leaveToMenu = function(){
+if(G.match&&!G.match.vsBot){
+Net.cleanup();
+}
+G.match = null;
+G.bot = null;
+G.targeting = null;
+parts.length = 0;
+setScreen('menu');
+renderMenu();
+};
+const surrender = function(){
+confirmModal('Сдаться?','Вы признаёте поражение в этом бою. Противник получит победу.',function(){
+const M = G.match;
+if(!M){
+return;
+}
+if(!M.vsBot){
+Net.send('surrender',{},true);
+}
+log('🏳 Вы сдались.','l-warn');
+finishMatch('foe');
+});
+};
+const Net = {
+peer:null,
+conn:null,
+isHost:false,
+code:null,
+connected:false,
+pending:new Map(),
+seen:new Set(),
+pendingShot:false,
+pingTimer:null,
+resendTimer:null,
+reconnectTries:0,
+reconnectModal:null,
+lastPong:0,
+rtt:0,
+log:function(text){
+const box = $('lobbyLog');
+const d = document.createElement('div');
+d.textContent = '['+new Date().toLocaleTimeString()+'] '+text;
+box.insertBefore(d,box.firstChild);
+while(box.children.length>60){
+box.removeChild(box.lastChild);
+}
+},
+status:function(text,spin){
+$('lobbyStatus').textContent = text;
+$('lobbySpin').style.display = spin?'block':'none';
+},
+genCode:function(){
+const abc = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+let s = '';
+for(let i=0;i<5;i++){
+s += abc[rndi(abc.length)];
+}
+return s;
+},
+create:function(){
+if(typeof Peer==='undefined'){
+toast('PeerJS не загрузился. Проверьте интернет (CDN).','err');
+return;
+}
+this.cleanup();
+this.isHost = true;
+this.code = this.genCode();
+this.status('Создание комнаты...',true);
+$('btnCancelNet').style.display = 'inline-flex';
+const self = this;
+this.peer = new Peer('seabattle-tfc-'+this.code,{
+debug:0
+});
+this.peer.on('open',function(){
+self.status('Комната создана. Ожидаем противника...',true);
+self.log('Peer открыт: '+self.code);
+$('roomBox').style.display = 'block';
+$('roomCode').textContent = self.code;
+const url = location.origin+location.pathname+'?room='+self.code;
+$('roomLink').value = url;
+});
+this.peer.on('connection',function(conn){
+if(self.conn&&self.connected){
+conn.close();
+return;
+}
+self.bind(conn);
+});
+this.peer.on('error',function(err){
+self.log('Ошибка: '+err.type);
+if(err.type==='unavailable-id'){
+self.code = self.genCode();
+self.status('Код занят, пересоздание...',true);
+self.peer.destroy();
+setTimeout(function(){
+self.create();
+},400);
+}else{
+self.status('Ошибка сети: '+err.type,false);
+toast('Сетевая ошибка: '+err.type,'err');
+}
+});
+this.startTimers();
+},
+join:function(code){
+if(typeof Peer==='undefined'){
+toast('PeerJS не загрузился. Проверьте интернет (CDN).','err');
+return;
+}
+this.cleanup();
+this.isHost = false;
+this.code = code.toUpperCase().trim();
+this.status('Подключение к комнате '+this.code+'...',true);
+$('btnCancelNet').style.display = 'inline-flex';
+const self = this;
+this.peer = new Peer({
+debug:0
+});
+this.peer.on('open',function(){
+self.log('Подключение к '+self.code);
+const conn = self.peer.connect('seabattle-tfc-'+self.code,{
+reliable:true,
+serialization:'json'
+});
+self.bind(conn);
+});
+this.peer.on('error',function(err){
+self.log('Ошибка: '+err.type);
+if(err.type==='peer-unavailable'){
+self.status('Комната не найдена. Проверьте код.',false);
+toast('Комната '+self.code+' не найдена.','err');
+}else{
+self.status('Ошибка сети: '+err.type,false);
+}
+});
+this.startTimers();
+},
+bind:function(conn){
+const self = this;
+this.conn = conn;
+conn.on('open',function(){
+self.connected = true;
+self.reconnectTries = 0;
+self.log('Канал данных открыт.');
+self.send('hello',{
+name:profile.name,
+ver:1
+},false);
+if(G.match&&G.match.phase!=='placement'&&!G.match.vsBot){
+self.send('resume',{
+turn:G.match.turn==='me'?self.myRole():self.foeRole(),
+turnCount:G.match.turnCount,
+pub:computePublic(G.match.my),
+phase:G.match.phase
+},true);
+if(self.reconnectModal){
+self.reconnectModal.close();
+self.reconnectModal = null;
+}
+toast('Соединение восстановлено!');
+}
+});
+conn.on('data',function(data){
+self.onMessage(data);
+});
+conn.on('close',function(){
+self.connected = false;
+self.log('Канал закрыт.');
+self.onDisconnect();
+});
+conn.on('error',function(err){
+self.log('Ошибка канала: '+err);
+});
+},
+myRole:function(){
+return this.isHost?'host':'guest';
+},
+foeRole:function(){
+return this.isHost?'guest':'host';
+},
+send:function(t,data,needAck){
+if(!this.conn||!this.connected){
+return null;
+}
+const msg = Object.assign({
+t:t,
+mid:uid()
+},data||{});
+try{
+this.conn.send(msg);
+}catch(e){
+this.log('Сбой отправки: '+t);
+}
+if(needAck){
+this.pending.set(msg.mid,{
+msg:msg,
+tries:0,
+next:nowMs()+1400
+});
+}
+return msg.mid;
+},
+onMessage:function(msg){
+if(!msg||!msg.t){
+return;
+}
+if(msg.t==='ack'){
+this.pending.delete(msg.ackOf);
+return;
+}
+if(msg.mid){
+if(this.seen.has(msg.mid)){
+this.send('ack',{
+ackOf:msg.mid
+},false);
+return;
+}
+this.seen.add(msg.mid);
+if(this.seen.size>800){
+const it = this.seen.values();
+for(let i=0;i<300;i++){
+this.seen.delete(it.next().value);
+}
+}
+this.send('ack',{
+ackOf:msg.mid
+},false);
+}
+this.dispatch(msg);
+},
+dispatch:function(msg){
+const M = G.match;
+switch(msg.t){
+case 'hello':
+this.onHello(msg);
+break;
+case 'welcome':
+this.onWelcome(msg);
+break;
+case 'ready':
+this.onReady(msg);
+break;
+case 'start':
+beginBattle(msg.first===this.myRole()?'me':'foe');
+break;
+case 'shot':
+if(M&&!M.over&&M.turn==='foe'){
+enemyShotResolve(msg.x,msg.y);
+}
+break;
+case 'result':
+onMyShotResult(msg);
+break;
+case 'ab':
+if(M&&!M.over){
+onEnemyAb(msg);
+}
+break;
+case 'abResult':
+onAbResult(msg);
+break;
+case 'ping':
+this.send('pong',{
+ts:msg.ts
+},false);
+break;
+case 'pong':
+this.rtt = Math.round(nowMs()-msg.ts);
+this.lastPong = nowMs();
+this.updatePing();
+break;
+case 'chat':
+chatReceive(msg.text);
+break;
+case 'signal':
+signalReceive(msg.idx);
+break;
+case 'resyncReq':
+if(M){
+this.send('resync',{
+pub:computePublic(M.my)
+},true);
+}
+break;
+case 'resync':
+if(M){
+this.applyResync(msg.pub);
+log('✔ Поля сверены и синхронизированы.','l-sys');
+}
+break;
+case 'resume':
+if(M){
+this.applyResync(msg.pub);
+M.turnCount = msg.turnCount;
+setTurn(msg.turn===this.myRole()?'me':'foe');
+log('✔ Состояние боя восстановлено после переподключения.','l-sys');
+}
+break;
+case 'surrender':
+if(M&&!M.over){
+log('🏳 Противник сдался!','l-warn');
+toast('Противник сдался!');
+finishMatch('me');
+}
+break;
+case 'reveal':
+if(M){
+M.foeReveal = msg.ships;
+M.foeView.full = msg.ships;
+M.foeView.revealed = true;
+}
+break;
+case 'rematchReq':
+openModal({
+title:'Реванш?',
+body:'Противник предлагает сыграть ещё раз с теми же настройками.',
+buttons:[
+{
+label:'Отказать',
+cls:'ghost'
+},
+{
+label:'Принять',
+cls:'primary',
+fn:function(close){
+close();
+Net.send('rematchOk',{},true);
+Net.restartRematch();
+}
+}
+]
+});
+break;
+case 'rematchOk':
+toast('Реванш принят!');
+this.restartRematch();
+break;
+case 'leave':
+if(M&&!M.over){
+toast('Противник покинул бой.','warn');
+finishMatch('me');
+}else{
+this.status('Противник отключился.',false);
+this.connected = false;
+}
+break;
+}
+},
+onHello:function(msg){
+const oppName = String(msg.name||'Гость').slice(0,20);
+this.log('Противник: '+oppName);
+if(this.isHost){
+const mode = G.setup.mode;
+this.send('welcome',{
+mode:mode,
+theme:settings.theme,
+name:profile.name
+},true);
+startMatch({
+mode:mode,
+vsBot:false,
+oppName:oppName,
+myRole:'host'
+});
+}else{
+this._guestName = oppName;
+}
+},
+onWelcome:function(msg){
+settings.theme = THEMES[msg.theme]?msg.theme:settings.theme;
+saveJSON('sb_settings',settings);
+applyTheme();
+startMatch({
+mode:msg.mode,
+vsBot:false,
+oppName:this._guestName||msg.name||'Хост',
+myRole:'guest'
+});
+toast('Подключено! Режим: '+MODES[msg.mode].name+'. Тема синхронизирована.');
+},
+onReady:function(msg){
+const M = G.match;
+if(!M){
+return;
+}
+M.foeReady = true;
+M.foeCs = msg.cs;
+log('Противник готов к бою.','l-sys');
+toast('Противник готов!');
+if(this.isHost&&M.iReady){
+const first = rnd()<0.5?'host':'guest';
+this.send('start',{
+first:first
+},true);
+beginBattle(first===this.myRole()?'me':'foe');
+}else{
+updatePlacementUI();
+}
+},
+restartRematch:function(){
+const M = G.match;
+if(!M){
+return;
+}
+const cfg = {
+mode:M.mode,
+vsBot:false,
+oppName:M.names[1],
+myRole:M.myRole
+};
+startMatch(cfg);
+},
+applyResync:function(pub){
+const M = G.match;
+if(!M){
+return;
+}
+M.foeView.marks = pub.m.slice();
+M.foeView.sunk = pub.s.map(function(a){
+return {
+type:a[0],
+x:a[1],
+y:a[2],
+dir:a[3],
+size:SHIP_TYPES[a[0]].size
+};
+});
+M.foeView.smoke = pub.sm.map(function(a){
+return {
+x:a[0],
+y:a[1],
+ttl:a[2]
+};
+});
+M.foeView.scans = pub.sc.map(function(a){
+return {
+x:a[0],
+y:a[1],
+c:a[2]
+};
+});
+G.viewVer++;
+updateBattleHUD();
+},
+updatePing:function(){
+const el = $('btPing');
+el.textContent = this.rtt+' ms';
+el.className = 'ping-badge'+(this.rtt>250?' bad':(this.rtt>120?' mid':''));
+},
+onDisconnect:function(){
+const M = G.match;
+if(!M||M.over||M.vsBot){
+this.status('Соединение закрыто.',false);
+return;
+}
+const self = this;
+this.reconnectModal = openModal({
+title:'Связь потеряна',
+locked:true,
+body:'<div style="display:flex;align-items:center;gap:12px"><div class="radar-spin"></div><span>Пытаемся восстановить соединение с противником...</span></div>',
+buttons:[
+{
+label:'Выйти из боя',
+cls:'danger',
+fn:function(close){
+close();
+self.reconnectModal = null;
+finishMatch('me');
+toast('Победа присуждена из-за обрыва связи противника.','warn');
+}
+}
+]
+});
+this.tryReconnect();
+},
+tryReconnect:function(){
+const self = this;
+if(this.connected||!G.match||G.match.over){
+return;
+}
+this.reconnectTries++;
+if(this.reconnectTries>10){
+if(this.reconnectModal){
+this.reconnectModal.body.innerHTML = '<div>Переподключение не удалось. Можно засчитать победу по обрыву связи или выйти.</div>';
+}
+return;
+}
+if(!this.isHost&&this.peer&&!this.peer.destroyed){
+const conn = this.peer.connect('seabattle-tfc-'+this.code,{
+reliable:true,
+serialization:'json'
+});
+this.bind(conn);
+}
+setTimeout(function(){
+self.tryReconnect();
+},2200);
+},
+startTimers:function(){
+const self = this;
+this.stopTimers();
+this.pingTimer = setInterval(function(){
+if(self.connected){
+self.send('ping',{
+ts:nowMs()
+},false);
+if(self.lastPong&&nowMs()-self.lastPong>9000){
+$('btPing').textContent = 'связь...';
+$('btPing').className = 'ping-badge bad';
+}
+}
+},3000);
+this.resendTimer = setInterval(function(){
+const t = nowMs();
+self.pending.forEach(function(entry,mid){
+if(t>=entry.next){
+entry.tries++;
+if(entry.tries>6){
+self.pending.delete(mid);
+self.log('Пакет не подтверждён: '+entry.msg.t);
+if(entry.msg.t==='shot'){
+self.pendingShot = false;
+toast('Пакет выстрела не доставлен. Повторите ход.','err');
+}
+return;
+}
+entry.next = t+1400;
+try{
+self.conn.send(entry.msg);
+}catch(e){
+}
+}
+});
+},250);
+},
+stopTimers:function(){
+if(this.pingTimer){
+clearInterval(this.pingTimer);
+this.pingTimer = null;
+}
+if(this.resendTimer){
+clearInterval(this.resendTimer);
+this.resendTimer = null;
+}
+},
+cleanup:function(){
+try{
+if(this.conn){
+this.conn.close();
+}
+}catch(e){
+}
+try{
+if(this.peer){
+this.peer.destroy();
+}
+}catch(e){
+}
+this.conn = null;
+this.peer = null;
+this.connected = false;
+this.pending.clear();
+this.seen.clear();
+this.pendingShot = false;
+this.stopTimers();
+$('roomBox').style.display = 'none';
+$('btnCancelNet').style.display = 'none';
+}
+};
+const chatReceive = function(text){
+const M = G.match;
+const name = M?M.names[1]:'Противник';
+const list = $('chatList');
+const d = document.createElement('div');
+d.className = 'cm foe';
+d.innerHTML = '<b>'+esc(name)+':</b> '+esc(String(text).slice(0,120));
+list.appendChild(d);
+list.scrollTop = list.scrollHeight;
+AudioSys.chat();
+if(G.screen!=='battle'){
+toast('💬 '+esc(name)+': '+esc(String(text).slice(0,60)));
+}
+};
+const chatSend = function(text){
+const t = String(text||'').trim().slice(0,120);
+if(!t||!Net.connected){
+return;
+}
+Net.send('chat',{
+text:t
+},true);
+const list = $('chatList');
+const d = document.createElement('div');
+d.className = 'cm';
+d.innerHTML = '<b>Вы:</b> '+esc(t);
+list.appendChild(d);
+list.scrollTop = list.scrollHeight;
+AudioSys.chat();
+};
+const signalReceive = function(idx){
+const s = SIGNALS[idx];
+if(!s){
+return;
+}
+showSignal(s.ico,s.text);
+if(AudioSys[s.sfx]){
+AudioSys[s.sfx]();
+}
+const list = $('chatList');
+const d = document.createElement('div');
+d.className = 'cm sys';
+d.textContent = 'Противник подал сигнал: '+s.text;
+list.appendChild(d);
+list.scrollTop = list.scrollHeight;
+};
+const buildChatUI = function(){
+const quick = $('chatQuick');
+quick.innerHTML = '';
+QUICK_PHRASES.forEach(function(p){
+const b = document.createElement('button');
+b.textContent = p;
+b.addEventListener('click',function(){
+chatSend(p);
+});
+quick.appendChild(b);
+});
+const sr = $('signalRow');
+sr.innerHTML = '';
+SIGNALS.forEach(function(s,idx){
+const b = document.createElement('button');
+b.textContent = s.ico;
+b.title = s.text;
+b.addEventListener('click',function(){
+if(!Net.connected){
+return;
+}
+Net.send('signal',{
+idx:idx
+},true);
+showSignal(s.ico,s.text);
+if(AudioSys[s.sfx]){
+AudioSys[s.sfx]();
+}
+});
+sr.appendChild(b);
+});
+};
+const repBuildBoard = function(side){
+if(side.kind==='full'){
+const b = makeBoard(side.board.n);
+b.mines = side.board.mines?side.board.mines.slice():[];
+b.aa = side.board.aa?clone(side.board.aa):[];
+for(let i=0;i<side.board.ships.length;i++){
+const s = side.board.ships[i];
+addShip(b,s.type,s.x,s.y,s.dir);
+}
+rebuildGrid(b);
+sanitizeSpecials(b);
+rebuildGrid(b);
+return b;
+}
+const v = makeView(side.n);
+if(side.reveal){
+v.full = clone(side.reveal);
+}
+return v;
+};
+const openReplay = function(id){
+const rec = replays.find(function(r){
+return r.id===id;
+});
+if(!rec){
+toast('Повтор не найден.','err');
+return;
+}
+G.rep = {
+rec:rec,
+index:0,
+playing:false,
+speed:1,
+acc:0,
+boards:[
+repBuildBoard(rec.sides[0]),
+repBuildBoard(rec.sides[1])
+]
+};
+$('repTitle').textContent = 'Повтор: '+rec.names[0]+' vs '+rec.names[1]+' · '+MODES[rec.mode].name;
+$('repSlider').max = String(rec.events.length);
+$('repSlider').value = '0';
+repRebuild(0);
+setScreen('replay');
+updateRepUI();
+};
+const repApplyEvent = function(ev){
+const R = G.rep;
+if(ev.k==='shot'){
+const target = R.boards[ev.side];
+if(target.ships){
+resolveShot(target,ev.x,ev.y);
+}else{
+applyPayload(target,ev.p);
+}
+}else if(ev.k==='ab'){
+const target = R.boards[ev.side];
+if(ev.kind==='sonar'){
+if(target.scans){
+target.scans.push({
+x:ev.x,
+y:ev.y,
+c:ev.c
+});
+}
+}else if(ev.kind==='smoke'){
+if(target.smoke){
+target.smoke.push({
+x:ev.x,
+y:ev.y,
+ttl:3
+});
+}
+}else if(ev.kind==='repair'){
+if(target.ships){
+const loc = shipAt(target,ev.x,ev.y);
+if(loc){
+loc.ship.hits[loc.deck] = false;
+}
+target.marks[idxOf(target.n,ev.x,ev.y)] = 0;
+}else{
+target.marks[idxOf(target.n,ev.x,ev.y)] = 0;
+}
+}else if(ev.kind==='strike'){
+const other = R.boards[ev.side];
+for(let k=0;k<ev.cells.length;k++){
+const p = ev.cells[k];
+if(other.ships){
+resolveShot(other,p.x,p.y);
+}else{
+applyPayload(other,p);
+}
+}
+}
+}else if(ev.k==='end'){
+const R2 = G.rep;
+if(R2.rec.sides[1].kind==='view'&&R2.rec.sides[1].reveal){
+R2.boards[1].revealed = true;
+}
+}
+};
+const repRebuild = function(index){
+const R = G.rep;
+R.boards = [
+repBuildBoard(R.rec.sides[0]),
+repBuildBoard(R.rec.sides[1])
+];
+for(let i=0;i<index&&i<R.rec.events.length;i++){
+repApplyEvent(R.rec.events[i]);
+}
+R.index = index;
+};
+const repCaption = function(){
+const R = G.rep;
+if(R.index===0){
+return 'Начало боя. Расстановка флотов.';
+}
+const ev = R.rec.events[R.index-1];
+if(!ev){
+return '—';
+}
+if(ev.k==='shot'){
+const actor = ev.side===0?R.rec.names[1]:R.rec.names[0];
+return 'Ход '+ev.turn+': '+resultText(ev.p,actor);
+}
+if(ev.k==='ab'){
+const actor = ev.side===0?R.rec.names[0]:R.rec.names[1];
+if(ev.kind==='strike'){
+const striker = ev.side===0?R.rec.names[1]:R.rec.names[0];
+return 'Ход '+ev.turn+': '+striker+' наносит авиаудар по полю '+(ev.side===0?R.rec.names[0]:R.rec.names[1])+'.';
+}
+if(ev.kind==='smoke'||ev.kind==='repair'){
+return 'Ход '+ev.turn+': '+actor+' применяет «'+ABILITIES[ev.kind].name+'» на своём поле.';
+}
+return 'Ход '+ev.turn+': '+actor+' применяет «'+ABILITIES[ev.kind].name+'».';
+}
+if(ev.k==='end'){
+return 'Бой окончен. Победитель: '+(ev.winner==='me'?R.rec.names[0]:R.rec.names[1])+'.';
+}
+if(ev.k==='start'){
+return 'Бой начался.';
+}
+return '—';
+};
+const updateRepUI = function(){
+const R = G.rep;
+if(!R){
+return;
+}
+$('repSlider').value = String(R.index);
+$('repTurnLabel').textContent = R.index+' / '+R.rec.events.length;
+$('repCaption').innerHTML = repCaption();
+$('btnRepPlay').textContent = R.playing?'⏸ Пауза':'▶ Пуск';
+$$('#repSpeedRow button').forEach(function(b){
+b.classList.toggle('sel',Number(b.dataset.sp)===R.speed);
+});
+};
+const repStep = function(delta){
+const R = G.rep;
+if(!R){
+return;
+}
+const next = clamp(R.index+delta,0,R.rec.events.length);
+if(next>R.index){
+for(let i=R.index;i<next;i++){
+repApplyEvent(R.rec.events[i]);
+}
+R.index = next;
+const ev = R.rec.events[next-1];
+if(ev&&ev.k==='shot'){
+AudioSys.click();
+}
+}else{
+repRebuild(next);
+}
+if(R.index>=R.rec.events.length&&R.rec.events.length>0){
+award('archivist');
+R.playing = false;
+}
+updateRepUI();
+};
+const renderReplayList = function(){
+const body = $('repListBody');
+body.innerHTML = '';
+$('replaysEmpty').style.display = replays.length===0?'block':'none';
+replays.forEach(function(r){
+const tr = document.createElement('tr');
+const dt = new Date(r.date);
+const winTxt = r.winner==='me'?'Победа':'Поражение';
+tr.innerHTML = '<td>'+dt.toLocaleDateString()+' '+pad2(dt.getHours())+':'+pad2(dt.getMinutes())+'</td><td>'+MODES[r.mode].name+'</td><td>'+esc(r.names[1])+'</td><td style="color:'+(r.winner==='me'?'var(--good)':'var(--danger)')+'">'+winTxt+'</td><td>'+r.turns+'</td>';
+const td = document.createElement('td');
+const bw = document.createElement('button');
+bw.className = 'btn small';
+bw.textContent = '▶ Смотреть';
+bw.addEventListener('click',function(){
+AudioSys.click();
+openReplay(r.id);
+});
+const bd = document.createElement('button');
+bd.className = 'btn small danger';
+bd.textContent = '✕';
+bd.style.marginLeft = '6px';
+bd.addEventListener('click',function(){
+replays = replays.filter(function(x){
+return x.id!==r.id;
+});
+saveJSON('sb_replays',replays);
+renderReplayList();
+});
+td.appendChild(bw);
+td.appendChild(bd);
+tr.appendChild(td);
+body.appendChild(tr);
+});
+};
+const renderMenu = function(){
+const rk = rankOf(stats.rating);
+const wr = stats.games>0?Math.round(stats.wins/stats.games*100):0;
+const acc = stats.shots>0?Math.round(stats.hits/stats.shots*100):0;
+$('menuProfile').innerHTML = '<div class="profile-line"><span>Позывной</span><b>'+esc(profile.name)+'</b></div><div class="profile-line"><span>Звание</span><b>'+rk.cur.name+'</b></div><div class="profile-line"><span>Рейтинг</span><b>'+stats.rating+'</b></div><div class="profile-line"><span>Бои / Победы</span><b>'+stats.games+' / '+stats.wins+' ('+wr+'%)</b></div><div class="profile-line"><span>Точность</span><b>'+acc+'%</b></div><div class="profile-line"><span>Лучшая серия</span><b>'+stats.bestStreak+'</b></div>';
+const nextR = rk.next?rk.next.r:rk.cur.r;
+const prevR = rk.cur.r;
+const pct = rk.next?clamp((stats.rating-prevR)/(nextR-prevR)*100,0,100):100;
+$('menuRankBar').style.width = pct+'%';
+$('menuTip').textContent = pick(TIPS);
+const mt = $('menuModesTable');
+mt.innerHTML = '';
+const keys = Object.keys(MODES);
+keys.forEach(function(k){
+const pm = stats.perMode[k];
+const tr = document.createElement('tr');
+tr.innerHTML = '<td>'+MODES[k].ico+' '+MODES[k].name+'</td><td>'+pm.g+' боёв · '+pm.w+' побед</td>';
+mt.appendChild(tr);
+});
+};
+const renderSetup = function(){
+const mg = $('modeGrid');
+mg.innerHTML = '';
+Object.keys(MODES).forEach(function(k){
+const md = MODES[k];
+const card = document.createElement('div');
+card.className = 'pick-card'+(G.setup.mode===k?' sel':'');
+card.innerHTML = '<div class="pc-ico">'+md.ico+'</div><div class="pc-name">'+md.name+'</div><div class="pc-desc">'+md.desc+'</div>';
+const tags = document.createElement('div');
+tags.className = 'pc-tags';
+md.tags.forEach(function(t){
+const s = document.createElement('span');
+s.className = 'tag';
+s.textContent = t;
+tags.appendChild(s);
+});
+card.appendChild(tags);
+card.addEventListener('click',function(){
+AudioSys.click();
+G.setup.mode = k;
+renderSetup();
+});
+mg.appendChild(card);
+});
+const og = $('oppGrid');
+og.innerHTML = '';
+BOT_LEVELS.forEach(function(b){
+const card = document.createElement('div');
+card.className = 'pick-card'+(G.setup.opp===b.key?' sel':'');
+card.innerHTML = '<div class="pc-ico">'+b.ico+'</div><div class="pc-name">Бот · '+b.name+'</div><div class="pc-desc">'+b.desc+'</div><div class="pc-tags"><span class="tag">Уровень '+b.lvl+'</span><span class="tag">+'+b.rating+' рейтинга</span></div>';
+card.addEventListener('click',function(){
+AudioSys.click();
+G.setup.opp = b.key;
+renderSetup();
+});
+og.appendChild(card);
+});
+const netCard = document.createElement('div');
+netCard.className = 'pick-card'+(G.setup.opp==='pvp'?' sel':'');
+netCard.innerHTML = '<div class="pc-ico">📡</div><div class="pc-name">Живой противник</div><div class="pc-desc">P2P-матч через WebRTC: создайте комнату и отправьте другу код или ссылку.</div><div class="pc-tags"><span class="tag">PeerJS</span><span class="tag">+25 рейтинга</span></div>';
+netCard.addEventListener('click',function(){
+AudioSys.click();
+G.setup.opp = 'pvp';
+renderSetup();
+});
+og.appendChild(netCard);
+const tr = $('themeRow');
+tr.innerHTML = '';
+Object.keys(THEMES).forEach(function(k){
+const th = THEMES[k];
+const sw = document.createElement('div');
+sw.className = 'theme-swatch'+(settings.theme===k?' sel':'');
+const colors = document.createElement('div');
+colors.className = 'sw-colors';
+[
+th.bg0,
+th.water1,
+th.accent,
+th.hit,
+th.ink
+].forEach(function(c){
+const i = document.createElement('i');
+i.style.background = c;
+colors.appendChild(i);
+});
+sw.appendChild(colors);
+const nm = document.createElement('div');
+nm.className = 'sw-name';
+nm.textContent = th.name;
+sw.appendChild(nm);
+sw.addEventListener('click',function(){
+AudioSys.click();
+settings.theme = k;
+saveJSON('sb_settings',settings);
+applyTheme();
+renderSetup();
+});
+tr.appendChild(sw);
+});
+const md = MODES[G.setup.mode];
+$('setupInfo').innerHTML = '<b>'+md.name+'</b>: флот из '+md.fleet.reduce(function(a,f){
+return a+f.count;
+},0)+' кораблей на поле '+md.n+'×'+md.n+'. '+(G.setup.opp==='pvp'?'Режим и тема будут синхронизированы с противником при подключении.':'Выбран противник: '+esc(G.setup.opp==='pvp'?'сеть':BOT_LEVELS.find(function(b){
+return b.key===G.setup.opp;
+}).name)+'.');
+$('setupGo').textContent = G.setup.opp==='pvp'?'В сетевое лобби →':'К расстановке флота →';
+};
+const drawRankBadge = function(){
+const c = $('rankBadge');
+const ctx = c.getContext('2d');
+const th = theme();
+const w = c.width;
+ctx.clearRect(0,0,w,w);
+const rk = rankOf(stats.rating);
+const cx = w/2;
+const cy = w/2;
+ctx.fillStyle = th.panel;
+ctx.beginPath();
+ctx.arc(cx,cy,w*0.46,0,Math.PI*2);
+ctx.fill();
+ctx.strokeStyle = th.warn;
+ctx.lineWidth = 5;
+ctx.stroke();
+ctx.strokeStyle = th.edge;
+ctx.lineWidth = 2;
+ctx.beginPath();
+ctx.arc(cx,cy,w*0.38,0,Math.PI*2);
+ctx.stroke();
+const stars = Math.max(1,rk.cur.stars);
+ctx.fillStyle = th.warn;
+ctx.font = '900 '+Math.round(w*0.22)+'px Arial';
+ctx.textAlign = 'center';
+ctx.textBaseline = 'middle';
+ctx.fillText('★',cx,cy-w*0.12);
+ctx.strokeStyle = th.warn;
+ctx.lineWidth = w*0.045;
+for(let i=0;i<Math.min(4,Math.ceil(stars/2));i++){
+const y = cy+w*0.08+i*w*0.09;
+ctx.beginPath();
+ctx.moveTo(cx-w*0.2,y+w*0.05);
+ctx.lineTo(cx,y-w*0.02);
+ctx.lineTo(cx+w*0.2,y+w*0.05);
+ctx.stroke();
+}
+};
+const renderAchievements = function(){
+const rk = rankOf(stats.rating);
+$('rankName').textContent = rk.cur.name;
+const toNext = rk.next?(rk.next.r-stats.rating):0;
+$('rankRating').textContent = 'Рейтинг: '+stats.rating+(rk.next?' · До звания «'+rk.next.name+'»: '+toNext:' · Максимальное звание');
+const pct = rk.next?clamp((stats.rating-rk.cur.r)/(rk.next.r-rk.cur.r)*100,0,100):100;
+$('rankBar').style.width = pct+'%';
+drawRankBadge();
+const acc = stats.shots>0?Math.round(stats.hits/stats.shots*100):0;
+const wr = stats.games>0?Math.round(stats.wins/stats.games*100):0;
+const sb = $('statsBody');
+sb.innerHTML = '';
+const rows = [
+[
+'Всего боёв',
+stats.games
+],
+[
+'Победы',
+stats.wins
+],
+[
+'Поражения',
+stats.losses
+],
+[
+'Процент побед',
+wr+'%'
+],
+[
+'Выстрелы',
+stats.shots
+],
+[
+'Попадания',
+stats.hits
+],
+[
+'Точность',
+acc+'%'
+],
+[
+'Потоплено кораблей',
+stats.kills
+],
+[
+'Лучшая серия побед',
+stats.bestStreak
+],
+[
+'Текущая серия',
+stats.curStreak
+],
+[
+'Время в боях',
+fmtClock(stats.totalTime)
+],
+[
+'Онлайн-бои',
+stats.onlineGames+' ('+stats.onlineWins+' побед)'
+],
+[
+'Классика',
+stats.perMode.classic.g+' / '+stats.perMode.classic.w
+],
+[
+'Расширенный',
+stats.perMode.extended.g+' / '+stats.perMode.extended.w
+],
+[
+'Аркада',
+stats.perMode.arcade.g+' / '+stats.perMode.arcade.w
+],
+[
+'Блиц',
+stats.perMode.blitz.g+' / '+stats.perMode.blitz.w
+]
+];
+rows.forEach(function(r){
+const tr = document.createElement('tr');
+tr.innerHTML = '<td>'+r[0]+'</td><td>'+r[1]+'</td>';
+sb.appendChild(tr);
+});
+const grid = $('achGrid');
+grid.innerHTML = '';
+let got = 0;
+ACH_LIST.forEach(function(a){
+const has = !!achState[a.id];
+if(has){
+got++;
+}
+const card = document.createElement('div');
+card.className = 'ach-card'+(has?' got':'');
+const dt = has?new Date(achState[a.id]).toLocaleDateString():'';
+card.innerHTML = '<div class="ach-ico">'+a.ico+'</div><div><div class="ach-name">'+a.name+'</div><div class="ach-desc">'+a.desc+'</div>'+(has?'<div class="ach-date">✔ Получено '+dt+'</div>':'')+'</div>';
+grid.appendChild(card);
+});
+$('achCount').textContent = got+' / '+ACH_LIST.length;
+};
+const openSettings = function(){
+const body = document.createElement('div');
+body.innerHTML = '<div class="form-row"><label>Позывной</label><input type="text" id="setName" maxlength="18" value="'+esc(profile.name)+'"></div><div class="form-row"><label>Общая громкость <span class="range-val" id="vMaster">'+Math.round(settings.volMaster*100)+'%</span></label><input type="range" id="setMaster" min="0" max="100" value="'+Math.round(settings.volMaster*100)+'"></div><div class="form-row"><label>Эффекты <span class="range-val" id="vSfx">'+Math.round(settings.volSfx*100)+'%</span></label><input type="range" id="setSfx" min="0" max="100" value="'+Math.round(settings.volSfx*100)+'"></div><div class="form-row"><label>Атмосфера моря <span class="range-val" id="vAmb">'+Math.round(settings.volAmb*100)+'%</span></label><input type="range" id="setAmb" min="0" max="100" value="'+Math.round(settings.volAmb*100)+'"></div><div class="form-row"><label>Качество частиц</label><select id="setQuality"><option value="low">Низкое</option><option value="med">Среднее</option><option value="high">Высокое</option></select></div><div class="form-row"><label>Тема</label><select id="setTheme"></select></div>';
+openModal({
+title:'Настройки',
+body:body,
+buttons:[
+{
+label:'Сбросить статистику',
+cls:'danger',
+fn:function(){
+confirmModal('Сброс статистики','Удалить статистику, рейтинг и достижения? Повторы сохранятся.',function(){
+stats.games = 0;
+stats.wins = 0;
+stats.losses = 0;
+stats.shots = 0;
+stats.hits = 0;
+stats.kills = 0;
+stats.bestStreak = 0;
+stats.curStreak = 0;
+stats.totalTime = 0;
+stats.onlineGames = 0;
+stats.onlineWins = 0;
+stats.rating = 0;
+Object.keys(stats.perMode).forEach(function(k){
+stats.perMode[k].g = 0;
+stats.perMode[k].w = 0;
+});
+Object.keys(achState).forEach(function(k){
+delete achState[k];
+});
+saveJSON('sb_stats',stats);
+saveJSON('sb_ach',achState);
+updateTopbar();
+renderMenu();
+toast('Статистика сброшена.','warn');
+});
+}
+},
+{
+label:'Сохранить',
+cls:'primary',
+fn:function(close){
+profile.name = ($('setName').value.trim()||'Адмирал').slice(0,18);
+settings.volMaster = Number($('setMaster').value)/100;
+settings.volSfx = Number($('setSfx').value)/100;
+settings.volAmb = Number($('setAmb').value)/100;
+settings.quality = $('setQuality').value;
+settings.theme = $('setTheme').value;
+saveJSON('sb_profile',profile);
+saveJSON('sb_settings',settings);
+AudioSys.applyVolumes();
+applyTheme();
+updateTopbar();
+renderMenu();
+close();
+toast('Настройки сохранены.');
+}
+}
+]
+});
+const themeSel = $('setTheme');
+Object.keys(THEMES).forEach(function(k){
+const opt = document.createElement('option');
+opt.value = k;
+opt.textContent = THEMES[k].name;
+themeSel.appendChild(opt);
+});
+themeSel.value = settings.theme;
+$('setQuality').value = settings.quality;
+$('setMaster').addEventListener('input',function(){
+$('vMaster').textContent = this.value+'%';
+settings.volMaster = Number(this.value)/100;
+AudioSys.applyVolumes();
+});
+$('setSfx').addEventListener('input',function(){
+$('vSfx').textContent = this.value+'%';
+settings.volSfx = Number(this.value)/100;
+AudioSys.applyVolumes();
+AudioSys.click();
+});
+$('setAmb').addEventListener('input',function(){
+$('vAmb').textContent = this.value+'%';
+settings.volAmb = Number(this.value)/100;
+AudioSys.applyVolumes();
+});
+};
+const computePlayerHeat = function(){
+const M = G.match;
+if(!M){
+return null;
+}
+const key = M.mode+'_'+G.viewVer;
+if(G.heatCache&&G.heatCache.key===key){
+return G.heatCache.map;
+}
+const lengths = viewAliveLengths(M.foeView,M.modeDef.fleet);
+const map = densityMap(M.foeView,lengths,null);
+G.heatCache = {
+key:key,
+map:map
+};
+return map;
+};
+const battleCanvases = function(){
+return [
+$('myCanvas'),
+$('foeCanvas')
+];
+};
+let lastFrame = nowMs();
+const frame = function(){
+const t = nowMs();
+let dt = (t-lastFrame)/1000;
+lastFrame = t;
+dt = clamp(dt,0,0.05);
+G.anim.t += dt;
+G.anim.sweep += dt*1.4;
+if(G.anim.sweep>Math.PI*2){
+G.anim.sweep -= Math.PI*2;
+}
+G.shake *= Math.exp(-dt*5);
+updateParts(dt);
+drawBG(dt);
+const M = G.match;
+if(M&&M.phase==='battle'&&!M.over){
+if(M.modeDef.timer>0){
+M.timerLeft -= dt;
+const pct = clamp(M.timerLeft/M.modeDef.timer*100,0,100);
+$('btTimerBar').style.width = pct+'%';
+const sec = Math.ceil(Math.max(0,M.timerLeft));
+$('btTimerText').textContent = String(sec);
+if(M.turn==='me'&&sec<=3&&sec>=1&&sec!==G.lastTickSec){
+G.lastTickSec = sec;
+AudioSys.tick();
+}
+if(M.timerLeft<=0&&M.turn==='me'){
+M.timerLeft = M.modeDef.timer;
+autoTimeoutShot();
+}
+}
+if(M.vsBot&&M.turn==='foe'&&!G.botBusy&&t>=G.botThinkAt){
+botAct();
+}
+for(let s=0;s<M.my.ships.length;s++){
+const ship = M.my.ships[s];
+if(ship.sunk){
+continue;
+}
+for(let d=0;d<ship.size;d++){
+if(ship.hits[d]&&rnd()<dt*7){
+spawnFireTick(0,ship.cells[d].x,ship.cells[d].y);
+}
+}
+}
+for(let i=0;i<M.foeView.marks.length;i++){
+if(M.foeView.marks[i]===2&&rnd()<dt*5){
+const x = i%M.modeDef.n;
+const y = Math.floor(i/M.modeDef.n);
+spawnFireTick(1,x,y);
+}
+}
+}
+if(G.screen==='menu'){
+drawMenuRadar();
+}
+if(G.screen==='placement'&&M){
+const c = $('placeCanvas');
+if(fitCanvas(c)){
+const ctx = c.getContext('2d');
+const P = G.place;
+let ghost = null;
+if(P.selectedType&&P.hover&&P.stage==='fleet'){
+const cells = cellsFor(P.selectedType,P.hover.x,P.hover.y,P.dir);
+const valid = canPlace(M.my,cells);
+ghost = {
+type:P.selectedType,
+x:P.hover.x,
+y:P.hover.y,
+dir:P.dir,
+size:SHIP_TYPES[P.selectedType].size,
+valid:valid
+};
+}
+let zone = null;
+if(P.hover&&P.stage==='aa'){
+zone = {
+x:clamp(P.hover.x,1,M.modeDef.n-2),
+y:clamp(P.hover.y,1,M.modeDef.n-2)
+};
+}
+drawBoard(ctx,c,M.my,{
+side:0,
+shake:false,
+ghost:ghost,
+zone:zone,
+cross:P.hover&&!P.selectedType?{
+x:P.hover.x,
+y:P.hover.y,
+valid:true
+}:null
+});
+}
+}
+if(G.screen==='battle'&&M){
+const cs = battleCanvases();
+if(fitCanvas(cs[0])){
+const ctx = cs[0].getContext('2d');
+let zone = null;
+if(G.targeting&&(G.targeting.kind==='smoke')&&G.hover.my){
+zone = {
+x:clamp(G.hover.my.x,1,M.modeDef.n-2),
+y:clamp(G.hover.my.y,1,M.modeDef.n-2)
+};
+}
+drawBoard(ctx,cs[0],M.my,{
+side:0,
+shake:true,
+zone:zone,
+cross:G.targeting&&G.targeting.kind==='repair'&&G.hover.my?{
+x:G.hover.my.x,
+y:G.hover.my.y,
+valid:true
+}:null
+});
+}
+if(fitCanvas(cs[1])){
+const ctx = cs[1].getContext('2d');
+let cross = null;
+let line = null;
+let zone = null;
+const canFire = M.turn==='me'&&!M.over&&!Net.pendingShot;
+if(G.hover.foe&&canFire){
+if(G.targeting&&G.targeting.kind==='strike'){
+line = {
+x:G.hover.foe.x,
+y:G.hover.foe.y,
+dir:G.strikeDir
+};
+}else if(G.targeting&&G.targeting.kind==='sonar'){
+zone = {
+x:clamp(G.hover.foe.x,1,M.modeDef.n-2),
+y:clamp(G.hover.foe.y,1,M.modeDef.n-2)
+};
+}else if(!G.targeting){
+const i = idxOf(M.modeDef.n,G.hover.foe.x,G.hover.foe.y);
+cross = {
+x:G.hover.foe.x,
+y:G.hover.foe.y,
+valid:M.foeView.marks[i]===0
+};
+}
+}
+drawBoard(ctx,cs[1],M.foeView,{
+side:1,
+shake:true,
+cross:cross,
+line:line,
+zone:zone,
+heat:G.heatOn?computePlayerHeat():null
+});
+}
+}
+if(G.screen==='replay'&&G.rep){
+const R = G.rep;
+if(R.playing){
+R.acc += dt*R.speed;
+const step = 0.9;
+while(R.acc>=step){
+R.acc -= step;
+if(R.index<R.rec.events.length){
+repStep(1);
+}else{
+R.playing = false;
+updateRepUI();
+break;
+}
+}
+}
+const rc1 = $('repMyCanvas');
+const rc2 = $('repFoeCanvas');
+if(fitCanvas(rc1)){
+drawBoard(rc1.getContext('2d'),rc1,R.boards[0],{
+side:0,
+shake:false
+});
+}
+if(fitCanvas(rc2)){
+drawBoard(rc2.getContext('2d'),rc2,R.boards[1],{
+side:1,
+shake:false
+});
+}
+}
+requestAnimationFrame(frame);
+};
+const bindUI = function(){
+$('tbHome').addEventListener('click',function(){
+AudioSys.click();
+if(G.match&&!G.match.over&&G.screen==='battle'){
+confirmModal('Покинуть бой?','Текущий бой будет засчитан как поражение.',function(){
+if(G.match&&!G.match.vsBot){
+Net.send('leave',{},false);
+}
+G.match = null;
+Net.cleanup();
+setScreen('menu');
+renderMenu();
+});
+return;
+}
+setScreen('menu');
+renderMenu();
+});
+$('tbSound').addEventListener('click',function(){
+settings.muted = !settings.muted;
+saveJSON('sb_settings',settings);
+AudioSys.init();
+AudioSys.applyVolumes();
+updateTopbar();
+});
+$('tbSettings').addEventListener('click',function(){
+AudioSys.init();
+AudioSys.click();
+openSettings();
+});
+$('btnSettings2').addEventListener('click',function(){
+AudioSys.init();
+AudioSys.click();
+openSettings();
+});
+$('btnPlay').addEventListener('click',function(){
+AudioSys.init();
+AudioSys.resume();
+AudioSys.click();
+renderSetup();
+setScreen('setup');
+});
+$('btnNet').addEventListener('click',function(){
+AudioSys.init();
+AudioSys.click();
+G.setup.opp = 'pvp';
+$('lobbyModeName').textContent = MODES[G.setup.mode].name;
+Net.status('Комната не создана.',false);
+setScreen('lobby');
+});
+$('btnReplays').addEventListener('click',function(){
+AudioSys.click();
+renderReplayList();
+setScreen('replays');
+});
+$('btnAch').addEventListener('click',function(){
+AudioSys.click();
+renderAchievements();
+setScreen('achievements');
+});
+$('setupBack').addEventListener('click',function(){
+AudioSys.click();
+setScreen('menu');
+renderMenu();
+});
+$('setupGo').addEventListener('click',function(){
+AudioSys.click();
+if(G.setup.opp==='pvp'){
+$('lobbyModeName').textContent = MODES[G.setup.mode].name;
+Net.status('Комната не создана.',false);
+setScreen('lobby');
+return;
+}
+const lvl = Number(G.setup.opp.replace('bot',''));
+const def = BOT_LEVELS.find(function(b){
+return b.lvl===lvl;
+});
+startMatch({
+mode:G.setup.mode,
+vsBot:true,
+botLevel:lvl,
+oppName:'Бот · '+def.name
+});
+});
+$('btnCreate').addEventListener('click',function(){
+AudioSys.click();
+Net.create();
+});
+$('btnJoin').addEventListener('click',function(){
+AudioSys.click();
+const code = $('joinInput').value.trim();
+if(code.length<4){
+toast('Введите код комнаты друга.','warn');
+return;
+}
+Net.join(code);
+});
+$('joinInput').addEventListener('keydown',function(e){
+if(e.key==='Enter'){
+$('btnJoin').click();
+}
+});
+$('btnCopy').addEventListener('click',function(){
+AudioSys.click();
+const inp = $('roomLink');
+inp.select();
+const done = function(){
+toast('Ссылка-приглашение скопирована!');
+};
+if(navigator.clipboard&&navigator.clipboard.writeText){
+navigator.clipboard.writeText(inp.value).then(done,function(){
+document.execCommand('copy');
+done();
+});
+}else{
+document.execCommand('copy');
+done();
+}
+});
+$('lobbyBack').addEventListener('click',function(){
+AudioSys.click();
+Net.cleanup();
+Net.status('Комната не создана.',false);
+setScreen('menu');
+renderMenu();
+});
+$('btnCancelNet').addEventListener('click',function(){
+AudioSys.click();
+Net.cleanup();
+Net.status('Отменено.',false);
+});
+$('placeBack').addEventListener('click',function(){
+AudioSys.click();
+if(G.match&&!G.match.vsBot){
+Net.send('leave',{},false);
+Net.cleanup();
+}
+G.match = null;
+setScreen('menu');
+renderMenu();
+});
+$('btnAuto').addEventListener('click',function(){
+AudioSys.click();
+const M = G.match;
+M.my.ships = [];
+M.my.grid = new Array(M.modeDef.n*M.modeDef.n).fill(-1);
+autoPlace(M.my,M.modeDef.fleet,null);
+rebuildGrid(M.my);
+G.place.selectedType = null;
+G.place.stage = 'fleet';
+advancePlaceStage();
+updatePlacementUI();
+AudioSys.splash();
+});
+$('btnClear').addEventListener('click',function(){
+AudioSys.click();
+const M = G.match;
+M.my.ships = [];
+M.my.grid = new Array(M.modeDef.n*M.modeDef.n).fill(-1);
+M.my.mines = [];
+M.my.aa = [];
+G.place.minesLeft = M.modeDef.mines;
+G.place.aaLeft = M.modeDef.aa;
+G.place.stage = 'fleet';
+G.place.selectedType = null;
+updatePlacementUI();
+});
+$('btnRotate').addEventListener('click',function(){
+AudioSys.click();
+G.place.dir = G.place.dir===0?1:0;
+});
+$('btnReady').addEventListener('click',function(){
+AudioSys.click();
+const M = G.match;
+if(!placementReady()){
+return;
+}
+rebuildGrid(M.my);
+sanitizeSpecials(M.my);
+rebuildGrid(M.my);
+G.place.minesLeft = M.modeDef.mines-M.my.mines.length;
+G.place.aaLeft = M.modeDef.aa-M.my.aa.length;
+if(!placementReady()){
+updatePlacementUI();
+toast('Часть спецобъектов была снята с палуб. Разместите их на свободной воде.','warn');
+return;
+}
+M.iReady = true;
+updatePlacementUI();
+if(M.vsBot){
+beginBattle(rnd()<0.5?'me':'foe');
+}else{
+Net.send('ready',{
+cs:csPublic(M.my)
+},true);
+log('Флот готов. Ожидание противника...','l-sys');
+if(Net.isHost&&M.foeReady){
+const first = rnd()<0.5?'host':'guest';
+Net.send('start',{
+first:first
+},true);
+beginBattle(first===Net.myRole()?'me':'foe');
+}
+}
+});
+const pc = $('placeCanvas');
+pc.addEventListener('pointermove',function(e){
+if(G.place){
+G.place.hover = pointerCell(pc,G.match.modeDef.n,e);
+}
+});
+pc.addEventListener('pointerdown',function(e){
+AudioSys.init();
+AudioSys.resume();
+placePointer(e,true,e.button===2);
+});
+pc.addEventListener('contextmenu',function(e){
+e.preventDefault();
+});
+const fc = $('foeCanvas');
+fc.addEventListener('pointermove',function(e){
+if(G.match){
+G.hover.foe = pointerCell(fc,G.match.modeDef.n,e);
+}
+});
+fc.addEventListener('pointerleave',function(){
+G.hover.foe = null;
+});
+fc.addEventListener('pointerdown',function(e){
+AudioSys.init();
+AudioSys.resume();
+if(e.button===2){
+if(G.targeting&&G.targeting.kind==='strike'){
+G.strikeDir = G.strikeDir===0?1:0;
+AudioSys.click();
+}
+return;
+}
+if(!G.match){
+return;
+}
+const cell = pointerCell(fc,G.match.modeDef.n,e);
+if(!cell){
+return;
+}
+if(G.targeting&&(G.targeting.kind==='sonar'||G.targeting.kind==='strike')){
+useAbilityAt(G.targeting.kind,cell.x,cell.y);
+return;
+}
+myShot(cell.x,cell.y);
+});
+fc.addEventListener('contextmenu',function(e){
+e.preventDefault();
+});
+const mc = $('myCanvas');
+mc.addEventListener('pointermove',function(e){
+if(G.match){
+G.hover.my = pointerCell(mc,G.match.modeDef.n,e);
+}
+});
+mc.addEventListener('pointerleave',function(){
+G.hover.my = null;
+});
+mc.addEventListener('pointerdown',function(e){
+if(!G.match||e.button===2){
+return;
+}
+const cell = pointerCell(mc,G.match.modeDef.n,e);
+if(!cell){
+return;
+}
+if(G.targeting&&(G.targeting.kind==='smoke'||G.targeting.kind==='repair')){
+useAbilityAt(G.targeting.kind,cell.x,cell.y);
+}
+});
+mc.addEventListener('contextmenu',function(e){
+e.preventDefault();
+});
+$('btnSurrender').addEventListener('click',function(){
+AudioSys.click();
+surrender();
+});
+$('btnHeat').addEventListener('click',function(){
+AudioSys.click();
+G.heatOn = !G.heatOn;
+G.heatCache = null;
+$('btnHeat').classList.toggle('primary',G.heatOn);
+$('btInfo').innerHTML = G.heatOn?'🌡 Тактическая карта вероятностей включена.':'Огонь по сетке противника.';
+});
+$('btnChatToggle').addEventListener('click',function(){
+AudioSys.click();
+$('chatPanel').classList.toggle('on');
+});
+$('btnChatSend').addEventListener('click',function(){
+chatSend($('chatInput').value);
+$('chatInput').value = '';
+});
+$('chatInput').addEventListener('keydown',function(e){
+if(e.key==='Enter'){
+chatSend(this.value);
+this.value = '';
+}
+e.stopPropagation();
+});
+$('replaysBack').addEventListener('click',function(){
+AudioSys.click();
+setScreen('menu');
+renderMenu();
+});
+$('achBack').addEventListener('click',function(){
+AudioSys.click();
+setScreen('menu');
+renderMenu();
+});
+$('btnRepPlay').addEventListener('click',function(){
+AudioSys.click();
+const R = G.rep;
+if(!R){
+return;
+}
+if(R.index>=R.rec.events.length){
+repRebuild(0);
+}
+R.playing = !R.playing;
+R.acc = 0;
+updateRepUI();
+});
+$('btnRepStart').addEventListener('click',function(){
+AudioSys.click();
+if(G.rep){
+G.rep.playing = false;
+repRebuild(0);
+updateRepUI();
+}
+});
+$('btnRepEnd').addEventListener('click',function(){
+AudioSys.click();
+if(G.rep){
+G.rep.playing = false;
+repRebuild(G.rep.rec.events.length);
+award('archivist');
+updateRepUI();
+}
+});
+$('btnRepBack1').addEventListener('click',function(){
+AudioSys.click();
+if(G.rep){
+G.rep.playing = false;
+repStep(-1);
+}
+});
+$('btnRepFwd1').addEventListener('click',function(){
+AudioSys.click();
+if(G.rep){
+G.rep.playing = false;
+repStep(1);
+}
+});
+$('repSlider').addEventListener('input',function(){
+if(G.rep){
+G.rep.playing = false;
+repRebuild(Number(this.value));
+updateRepUI();
+}
+});
+$$('#repSpeedRow button').forEach(function(b){
+b.addEventListener('click',function(){
+AudioSys.click();
+if(G.rep){
+G.rep.speed = Number(b.dataset.sp);
+updateRepUI();
+}
+});
+});
+$('repExit').addEventListener('click',function(){
+AudioSys.click();
+G.rep = null;
+renderReplayList();
+setScreen('replays');
+});
+document.addEventListener('keydown',function(e){
+if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')){
+return;
+}
+if(e.key==='Escape'){
+if(G.modalStack.length>0){
+const top = G.modalStack[G.modalStack.length-1];
+top();
+return;
+}
+if(G.targeting){
+G.targeting = null;
+$('btInfo').innerHTML = 'Огонь по сетке противника.';
+updateBattleHUD();
+}
+}
+if(e.key==='r'||e.key==='R'||e.key==='к'||e.key==='К'){
+if(G.screen==='placement'&&G.place){
+G.place.dir = G.place.dir===0?1:0;
+AudioSys.click();
+}
+if(G.targeting&&G.targeting.kind==='strike'){
+G.strikeDir = G.strikeDir===0?1:0;
+AudioSys.click();
+$('btInfo').innerHTML = '<b>Авиаудар</b>: ось '+(G.strikeDir===0?'горизонталь':'вертикаль')+'. Кликните начальную клетку линии.';
+}
+}
+if(e.key==='h'||e.key==='H'||e.key==='р'||e.key==='Р'){
+if(G.screen==='battle'&&G.match&&G.match.vsBot){
+$('btnHeat').click();
+}
+}
+if(e.key==='m'||e.key==='M'||e.key==='ь'||e.key==='Ь'){
+$('tbSound').click();
+}
+});
+document.addEventListener('pointerdown',function(){
+AudioSys.init();
+AudioSys.resume();
+},{
+once:true
+});
+window.addEventListener('beforeunload',function(){
+if(Net.connected){
+Net.send('leave',{},false);
+}
+});
+$$('.btn,.icon-btn').forEach(function(b){
+b.addEventListener('mouseenter',function(){
+AudioSys.hover();
+});
+});
+};
+const init = function(){
+applyTheme();
+updateTopbar();
+buildChatUI();
+bindUI();
+renderMenu();
+const params = new URLSearchParams(location.search);
+const room = params.get('room');
+if(room){
+G.autoJoin = room.toUpperCase().trim();
+history.replaceState(null,'',location.pathname);
+$('lobbyModeName').textContent = MODES[G.setup.mode].name;
+setScreen('lobby');
+Net.status('Автоподключение к комнате '+G.autoJoin+'...',true);
+$('joinInput').value = G.autoJoin;
+setTimeout(function(){
+Net.join(G.autoJoin);
+},500);
+toast('Приглашение обнаружено: подключаемся к комнате '+esc(G.autoJoin)+'.');
+}
+requestAnimationFrame(frame);
+};
+init();
+</script>
+</body>
+</html>
